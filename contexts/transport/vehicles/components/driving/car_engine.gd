@@ -77,9 +77,8 @@ func handle_driver_shifts(wants_up: bool, wants_down: bool, wants_mode_change: b
 
 
 func wants_brake() -> bool:
-	var standing_still := absf(_forward_speed) < STOPPED_SPEED
 	if _throttle == 0.0:
-		return standing_still
+		return false
 	if manual:
 		return _throttle < 0.0
 	if _throttle > 0.0:

@@ -61,3 +61,33 @@ func test_gentle_drive_force_does_not_spin() -> void:
 	command.drive_force = 1000.0
 	assert_true(not tires.is_slipping(command, 10.0, 0.0, LOAD), "acelerar de leve nao patina")
 	tires.free()
+
+
+func test_locked_wheel_holds_against_slope_when_stopped() -> void:
+	var tires := CarTires.new()
+	var command := CarWheelCommand.new()
+	command.locked = true
+	command.slope_pull = Vector2(-700.0, 0.0)
+	var push := tires.force_on_ground(command, 0.0, 0.0, LOAD, MASS_PER_WHEEL, FRAME_TIME)
+	assert_near(push.x, 700.0, 0.01, "o pneu travado segura o peso que puxa rampa abaixo")
+	tires.free()
+
+
+func test_locked_wheel_slips_when_slope_beats_static_friction() -> void:
+	var tires := CarTires.new()
+	var command := CarWheelCommand.new()
+	command.locked = true
+	command.slope_pull = Vector2(-5000.0, 0.0)
+	var push := tires.force_on_ground(command, 0.0, 0.0, LOAD, MASS_PER_WHEEL, FRAME_TIME)
+	assert_near(push.x, tires.peak_friction * LOAD, 0.01, "rampa forte demais vence o atrito")
+	tires.free()
+
+
+func test_slope_pull_follows_gravity_along_the_wheel() -> void:
+	var tilted_forward := Vector3(0.0, 0.309, -0.951)
+	var gravity_push := Vector3(0.0, -9.8, 0.0) * MASS_PER_WHEEL
+	var pull := CarTires.slope_pull(gravity_push, tilted_forward, Vector3.RIGHT)
+	assert_near(
+		pull.x, -9.8 * 0.309 * MASS_PER_WHEEL, 0.01, "a gravidade puxa a roda para tras na subida"
+	)
+	assert_near(pull.y, 0.0, 0.01, "sem inclinacao de lado nao puxa para o lado")

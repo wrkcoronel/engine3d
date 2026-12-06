@@ -17,6 +17,12 @@ var _scroll_shift_up_pending := false
 var _scroll_shift_down_pending := false
 
 
+static func is_scroll(button: InputEventMouseButton) -> bool:
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+		return true
+	return button.button_index == MOUSE_BUTTON_WHEEL_DOWN
+
+
 func read_keyboard() -> void:
 	var forward := _key_amount(KEY_W, KEY_UP)
 	var backward := _key_amount(KEY_S, KEY_DOWN)

@@ -17,6 +17,7 @@ const DRIVEN_WHEEL_COUNT := 2
 @export var enter_distance := 4.0
 
 var input := CarInput.new()
+var parking_brake_engaged := true
 var _driver: PlayerRig
 var _steering := CarSteering.new()
 var _body_contacts: Array[CarBodyContact] = []
@@ -71,16 +72,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cam.add_look(motion.relative)
 	elif key and key.pressed and key.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif button and button.pressed and _is_scroll(button):
+	elif button and button.pressed and CarInput.is_scroll(button):
 		input.register_scroll(button.button_index)
 	elif button and button.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
-func _is_scroll(button: InputEventMouseButton) -> bool:
-	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
-		return true
-	return button.button_index == MOUSE_BUTTON_WHEEL_DOWN
 
 
 func _try_enter() -> void:
@@ -88,6 +83,7 @@ func _try_enter() -> void:
 	if player == null:
 		return
 	_driver = player
+	parking_brake_engaged = false
 	CarSeat.hide_player(player)
 	_cam.snap()
 	_cam.make_current()
@@ -98,6 +94,7 @@ func _try_enter() -> void:
 func _exit() -> void:
 	var player := _driver
 	_driver = null
+	parking_brake_engaged = true
 	_hud.visible = false
 	_lights.set_driver_present(false)
 	CarSeat.place_player_beside(player, CarUpright.flat_transform(global_transform))
@@ -186,10 +183,12 @@ func _apply_wheel_force(
 	var contact_velocity := _velocity_at(wheel.point)
 	var forward_speed := contact_velocity.dot(wheel_forward)
 	var sideways_speed := contact_velocity.dot(wheel_right)
+	var spring_push := global_basis.y * load
+	var external_push := get_gravity() * gravity_scale * mass_per_wheel + spring_push
+	command.slope_pull = CarTires.slope_pull(external_push, wheel_forward, wheel_right)
 	var tire_force := _tires.force_on_ground(
 		command, forward_speed, sideways_speed, load, mass_per_wheel, delta
 	)
-	var spring_push := global_basis.y * load
 	var grip_push := wheel_forward * tire_force.x + wheel_right * tire_force.y
 	apply_force(spring_push + grip_push, wheel.point - global_position)
 	var front := CarSuspension.is_front(wheel_index)
@@ -221,6 +220,9 @@ func _wheel_velocities() -> Array[Vector3]:
 
 func _wheel_command(wheel_index: int) -> CarWheelCommand:
 	var command := CarWheelCommand.new()
+	if parking_brake_engaged:
+		command.locked = true
+		return command
 	var front := CarSuspension.is_front(wheel_index)
 	if _engine.wants_brake():
 		command.brake_force = mass * braking / WHEEL_COUNT
@@ -262,7 +264,7 @@ func _shake_camera_on_landing() -> void:
 
 
 func _update_visuals(delta: float, steer_angle: float, forward_speed: float) -> void:
-	var rear_wheels_locked := input.handbraking
+	var rear_wheels_locked := input.handbraking or parking_brake_engaged
 	var space_state := get_world_3d().direct_space_state
 	var center_heights := _suspension.wheel_center_heights(
 		space_state, global_transform, get_rid(), _wheel_velocities(), delta
