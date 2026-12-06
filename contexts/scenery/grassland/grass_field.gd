@@ -23,6 +23,7 @@ const REFRESH_SECONDS := 0.2
 @export var trail_window_size := 320.0
 @export var trail_resolution := 1280
 @export var trail_padding := 0.25
+@export var trail_max_vehicle_height := 0.4
 @export var cleared_area := Rect2()
 @export var extra_cleared_areas: Array[Rect2] = []
 
@@ -100,6 +101,10 @@ func _follow_vehicle() -> void:
 		return
 	var vehicle_transform := vehicle.get_global_transform_interpolated()
 	GrassClearing.follow(grass_material, vehicle_transform, vehicle_half_size)
+	var height_above_field := vehicle_transform.origin.y - global_position.y
+	if not GrassTrail.vehicle_touches_field(height_above_field, trail_max_vehicle_height):
+		_trail.clear_stamp()
+		return
 	var footprint := GrassTrail.footprint_in_map(
 		vehicle_transform,
 		vehicle_half_size,

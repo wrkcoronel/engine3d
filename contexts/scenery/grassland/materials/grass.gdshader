@@ -13,6 +13,8 @@ uniform mat4 vehicle_world_to_local = mat4(1.0);
 uniform vec2 vehicle_half_size = vec2(1.0, 2.0);
 uniform float vehicle_clear_margin = 0.4;
 uniform float vehicle_active = 0.0;
+uniform float vehicle_reach_below = 0.5;
+uniform float vehicle_reach_fade = 0.3;
 uniform float flattened_height = 0.03;
 uniform sampler2D trample_map : hint_default_black, filter_linear;
 uniform vec2 trample_origin = vec2(-20.0, -20.0);
@@ -29,12 +31,19 @@ float hash12(vec2 position) {
 	return fract((mixed.x + mixed.y) * mixed.z);
 }
 
-float vehicle_flatten(vec3 world_position) {
+float vehicle_reach_at_depth(vec3 clump_origin) {
+	vec3 local_origin = (vehicle_world_to_local * vec4(clump_origin, 1.0)).xyz;
+	float depth_below_vehicle = -local_origin.y;
+	float reach_end = vehicle_reach_below + vehicle_reach_fade;
+	return 1.0 - smoothstep(vehicle_reach_below, reach_end, depth_below_vehicle);
+}
+
+float vehicle_flatten(vec3 world_position, vec3 clump_origin) {
 	vec3 local_position = (vehicle_world_to_local * vec4(world_position, 1.0)).xyz;
 	vec2 outside_footprint = max(abs(local_position.xz) - vehicle_half_size, vec2(0.0));
 	float distance_outside = length(outside_footprint);
 	float flatten = 1.0 - smoothstep(0.0, vehicle_clear_margin, distance_outside);
-	return flatten * vehicle_active;
+	return flatten * vehicle_reach_at_depth(clump_origin) * vehicle_active;
 }
 
 float trample_amount(vec3 world_position) {
@@ -61,7 +70,8 @@ void vertex() {
 	VERTEX += local_offset;
 
 	vec3 bent_world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float under_vehicle_height = mix(1.0, flattened_height, vehicle_flatten(bent_world_position));
+	float flatten_amount = vehicle_flatten(bent_world_position, clump_origin);
+	float under_vehicle_height = mix(1.0, flattened_height, flatten_amount);
 	float trail_height = mix(1.0, trampled_height, trample_amount(bent_world_position));
 	float camera_distance = length(bent_world_position.xz - CAMERA_POSITION_WORLD.xz);
 	float distance_height = 1.0 - smoothstep(fade_start_distance, fade_end_distance, camera_distance);

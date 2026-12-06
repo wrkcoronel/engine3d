@@ -36,6 +36,10 @@ static func footprint_in_map(
 	return corners
 
 
+static func vehicle_touches_field(height_above_field: float, max_height: float) -> bool:
+	return height_above_field <= max_height
+
+
 func setup(map_resolution: int, recovery_seconds: float) -> void:
 	size = Vector2i(map_resolution, map_resolution)
 	render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
