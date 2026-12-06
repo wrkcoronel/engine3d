@@ -3,6 +3,7 @@ extends HBoxContainer
 
 signal back_requested
 signal window_mode_stepped(delta: int)
+signal language_stepped(delta: int)
 signal entity_toggled
 signal teleport_ramp_requested
 signal teleport_motel_requested
@@ -11,17 +12,20 @@ signal bring_car_requested
 signal teleport_to_car_requested
 signal description_hovered(text: String)
 
-enum Tab { VIDEO, WORLD, TELEPORT }
+enum Tab { VIDEO, WORLD, TELEPORT, GENERAL }
 
 const SIDE_COLUMN_WIDTH := 220.0
 
 var _current_tab := Tab.VIDEO
+var _general_tab_button: Button
 var _video_tab_button: Button
 var _world_tab_button: Button
 var _teleport_tab_button: Button
+var _general_table: VBoxContainer
 var _video_table: VBoxContainer
 var _world_table: VBoxContainer
 var _teleport_table: VBoxContainer
+var _language_row: PauseSettingsRow
 var _window_mode_row: PauseSettingsRow
 var _entity_row: PauseSettingsRow
 
@@ -38,6 +42,7 @@ func select_tab(tab: Tab) -> void:
 	_current_tab = tab
 	if _video_table == null:
 		return
+	_general_table.visible = tab == Tab.GENERAL
 	_video_table.visible = tab == Tab.VIDEO
 	_world_table.visible = tab == Tab.WORLD
 	_teleport_table.visible = tab == Tab.TELEPORT
@@ -56,6 +61,12 @@ func set_selected_window_mode(option_index: int) -> void:
 	_window_mode_row.set_value_text(WindowModeSettings.OPTION_LABELS[option_index])
 
 
+func set_selected_language(language: GameLanguage.Language) -> void:
+	if _language_row == null:
+		return
+	_language_row.set_value_text(GameLanguage.OPTION_LABELS[int(language)])
+
+
 func set_entity_state(available: bool, enabled: bool) -> void:
 	if _entity_row == null:
 		return
@@ -72,6 +83,9 @@ func _build_side_column() -> void:
 	left_column.custom_minimum_size = Vector2(SIDE_COLUMN_WIDTH, 0.0)
 	left_column.add_theme_constant_override("separation", 6)
 	add_child(left_column)
+
+	_general_tab_button = _make_tab_button("Geral", "Idioma e opções gerais do jogo.", Tab.GENERAL)
+	left_column.add_child(_general_tab_button)
 
 	_video_tab_button = _make_tab_button("Vídeo", "Configurações de tela e janela.", Tab.VIDEO)
 	left_column.add_child(_video_tab_button)
@@ -100,6 +114,16 @@ func _build_tables() -> void:
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(stack)
+
+	_general_table = _make_table(stack)
+	_language_row = PauseSettingsRow.new()
+	_language_row.setup_selector(
+		"Idioma", GameLanguage.OPTION_LABELS[0], "Troca o idioma do jogo entre Português e Inglês."
+	)
+	_language_row.stepped.connect(_on_language_stepped)
+	_language_row.hovered.connect(_emit_description)
+	_general_table.add_child(_language_row)
+	_general_table.add_child(PauseMenuStyle.make_divider())
 
 	_video_table = _make_table(stack)
 	_window_mode_row = PauseSettingsRow.new()
@@ -173,6 +197,7 @@ func _make_tab_button(title: String, description: String, tab: Tab) -> Button:
 
 
 func _update_tab_button_colors() -> void:
+	_set_tab_active(_general_tab_button, _current_tab == Tab.GENERAL)
 	_set_tab_active(_video_tab_button, _current_tab == Tab.VIDEO)
 	_set_tab_active(_world_tab_button, _current_tab == Tab.WORLD)
 	_set_tab_active(_teleport_tab_button, _current_tab == Tab.TELEPORT)
@@ -206,6 +231,10 @@ func _on_back_pressed() -> void:
 
 func _on_window_mode_stepped(delta: int) -> void:
 	window_mode_stepped.emit(delta)
+
+
+func _on_language_stepped(delta: int) -> void:
+	language_stepped.emit(delta)
 
 
 func _on_entity_stepped(_delta: int) -> void:

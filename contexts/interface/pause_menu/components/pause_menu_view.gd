@@ -5,6 +5,7 @@ signal play_requested
 signal settings_toggled
 signal quit_requested
 signal window_mode_stepped(delta: int)
+signal language_stepped(delta: int)
 signal entity_toggled
 signal teleport_ramp_requested
 signal teleport_motel_requested
@@ -16,7 +17,7 @@ const MARGIN_HORIZONTAL := 96
 const MARGIN_TOP := 64
 const FOOTER_HEIGHT := 54.0
 const DEFAULT_PAUSE_HINT := "Sair do menu de pausa e voltar para o jogo."
-const DEFAULT_SETTINGS_HINT := "Ajuste a tela, a entidade ou use o teleporte."
+const DEFAULT_SETTINGS_HINT := "Ajuste a tela, o idioma, a entidade ou use o teleporte."
 
 var _backdrop_material: ShaderMaterial
 var _title_label: Label
@@ -59,6 +60,11 @@ func is_settings_visible() -> bool:
 func set_selected_window_mode(option_index: int) -> void:
 	if _settings_page != null:
 		_settings_page.set_selected_window_mode(option_index)
+
+
+func set_selected_language(language: GameLanguage.Language) -> void:
+	if _settings_page != null:
+		_settings_page.set_selected_language(language)
 
 
 func set_entity_state(available: bool, enabled: bool) -> void:
@@ -128,7 +134,7 @@ func _build_pause_page(parent: VBoxContainer) -> void:
 	_add_menu_button(
 		_pause_page,
 		"Configurações",
-		"Abrir opções de tela, entidade e teleporte.",
+		"Abrir opções de tela, idioma, entidade e teleporte.",
 		_on_settings_pressed
 	)
 	_add_menu_button(_pause_page, "Sair", "Fechar o jogo.", _on_quit_pressed)
@@ -139,6 +145,7 @@ func _build_settings_page(parent: VBoxContainer) -> void:
 	_settings_page.visible = false
 	_settings_page.back_requested.connect(_on_settings_pressed)
 	_settings_page.window_mode_stepped.connect(_on_window_mode_stepped)
+	_settings_page.language_stepped.connect(_on_language_stepped)
 	_settings_page.entity_toggled.connect(_on_entity_toggled)
 	_settings_page.teleport_ramp_requested.connect(_on_teleport_ramp_pressed)
 	_settings_page.teleport_motel_requested.connect(_on_teleport_motel_pressed)
@@ -213,6 +220,10 @@ func _on_quit_pressed() -> void:
 
 func _on_window_mode_stepped(delta: int) -> void:
 	window_mode_stepped.emit(delta)
+
+
+func _on_language_stepped(delta: int) -> void:
+	language_stepped.emit(delta)
 
 
 func _on_entity_toggled() -> void:

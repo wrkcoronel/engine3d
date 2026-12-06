@@ -13,6 +13,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_saved_settings()
 	WindowModeSettings.apply_initial_option(get_window(), _store.window_mode)
+	GameLanguage.apply(_store.language)
 	_apply_saved_entity_state.call_deferred()
 	_view = PauseMenuView.new()
 	_view.visible = false
@@ -104,6 +105,17 @@ func current_window_option() -> WindowModeSettings.Option:
 	return _store.window_mode
 
 
+func _select_language(option_index: int) -> void:
+	_store.language = GameLanguage.wrapped(option_index)
+	GameLanguage.apply(_store.language)
+	_view.set_selected_language(_store.language)
+	_save_settings()
+
+
+func step_language(delta: int) -> void:
+	_select_language(int(_store.language) + delta)
+
+
 func select_settings_tab(tab: PauseSettingsPage.Tab) -> void:
 	if _view != null:
 		_view.select_settings_tab(tab)
@@ -157,6 +169,7 @@ func _connect_view() -> void:
 	_view.settings_toggled.connect(toggle_settings)
 	_view.quit_requested.connect(_quit_game)
 	_view.window_mode_stepped.connect(step_window_mode)
+	_view.language_stepped.connect(step_language)
 	_view.entity_toggled.connect(toggle_entity_enabled)
 	_view.teleport_ramp_requested.connect(teleport_to_ramp)
 	_view.teleport_motel_requested.connect(teleport_to_motel)
@@ -169,6 +182,7 @@ func _refresh_settings_state() -> void:
 	if DisplayServer.get_name() != "headless":
 		_store.window_mode = WindowModeSettings.current_option(get_window())
 	_view.set_selected_window_mode(int(_store.window_mode))
+	_view.set_selected_language(_store.language)
 	var tree := get_tree()
 	var has_entity := EntityToggle.has_entity(tree)
 	var entity_enabled := EntityToggle.is_enabled(tree)
