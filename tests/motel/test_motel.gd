@@ -1,7 +1,7 @@
 extends TestCase
 
 const MAIN_SCENE := "res://app/main.tscn"
-const MOTEL_SCENE := "res://contexts/motel/motel_environment.tscn"
+const MOTEL_SCENE := "res://contexts/scenery/motel/motel_environment.tscn"
 
 
 func test_main_loads_motel_entity_player_car_and_flashlight() -> void:

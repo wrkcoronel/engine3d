@@ -19,7 +19,7 @@ func test_release_turns_clearing_off() -> void:
 
 func test_field_follows_a_vehicle_in_the_group() -> void:
 	var field := GrassField.new()
-	var material_resource := load("res://contexts/grassland/materials/grass_material.tres")
+	var material_resource := load("res://contexts/scenery/grassland/materials/grass_material.tres")
 	field.grass_material = (material_resource as ShaderMaterial).duplicate() as ShaderMaterial
 	field.trail_resolution = 64
 	field.chunks_per_frame = 0

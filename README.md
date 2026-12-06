@@ -28,7 +28,8 @@ Abra a pasta no Godot 4.8 e rode. A cena principal e `app/main.tscn` (mundo, jog
 
 ## Como o codigo e organizado
 
-Cada assunto do jogo mora numa pasta em `contexts/` (`player`, `weapons`, `vehicles`, `world`). O
+Cada assunto do jogo mora numa pasta em `contexts/<grupo>/` (`characters/player`,
+`equipment/weapons`, `transport/vehicles`, `scenery/world`). O
 arquivo `.gd` principal orquestra e as partes ficam em `components/`. O que mais de um contexto
 usa fica em `shared/`. O mapa completo, com o motivo de cada decisao, esta em
 [ARCHITECTURE.md](ARCHITECTURE.md).

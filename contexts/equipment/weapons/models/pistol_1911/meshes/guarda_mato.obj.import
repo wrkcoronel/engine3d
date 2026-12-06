@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://gw2was8wy8fq"
+path="res://.godot/imported/guarda_mato.obj-9df78dd998a9153cd602182f1bf4cafc.mesh"
+
+[deps]
+
+files=["res://.godot/imported/guarda_mato.obj-9df78dd998a9153cd602182f1bf4cafc.mesh"]
+
+source_file="res://contexts/equipment/weapons/models/pistol_1911/meshes/guarda_mato.obj"
+dest_files=["res://.godot/imported/guarda_mato.obj-9df78dd998a9153cd602182f1bf4cafc.mesh", "res://.godot/imported/guarda_mato.obj-9df78dd998a9153cd602182f1bf4cafc.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=false
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

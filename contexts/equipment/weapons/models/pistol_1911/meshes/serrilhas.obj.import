@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cd4ol842qusar"
+path="res://.godot/imported/serrilhas.obj-e44384376871bc990badb4ac2a64fbbf.mesh"
+
+[deps]
+
+files=["res://.godot/imported/serrilhas.obj-e44384376871bc990badb4ac2a64fbbf.mesh"]
+
+source_file="res://contexts/equipment/weapons/models/pistol_1911/meshes/serrilhas.obj"
+dest_files=["res://.godot/imported/serrilhas.obj-e44384376871bc990badb4ac2a64fbbf.mesh", "res://.godot/imported/serrilhas.obj-e44384376871bc990badb4ac2a64fbbf.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=false
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

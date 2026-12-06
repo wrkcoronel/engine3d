@@ -158,7 +158,7 @@ godot_console --headless --path . --fixed-fps 30 --script res://tools/weapons/go
 ```
 
 As animacoes no Blender sao para ver e estudar. Quem anima no jogo e o codigo de
-`contexts/weapons/components/action/`, `reload/` e `check/`: mudar a animacao no Blender nao muda o
+`contexts/equipment/weapons/components/action/`, `reload/` e `check/`: mudar a animacao no Blender nao muda o
 jogo.
 
 ## Regras
