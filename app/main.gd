@@ -2,7 +2,16 @@ extends Node3D
 
 
 func _ready() -> void:
+	_place_bonfire_in_forest()
 	_cut_pool_hole()
+
+
+func _place_bonfire_in_forest() -> void:
+	var forest := get_node_or_null("Forest") as Forest
+	var bonfire := get_node_or_null("Bonfire") as Node3D
+	if forest == null or bonfire == null:
+		return
+	bonfire.global_position = forest.clearing_world_position()
 
 
 func _cut_pool_hole() -> void:
