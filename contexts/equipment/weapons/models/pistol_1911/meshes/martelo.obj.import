@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bd0h2h46s5817"
+path="res://.godot/imported/martelo.obj-6218d7a0e57604a0b2b63c0a7e4313af.mesh"
+
+[deps]
+
+files=["res://.godot/imported/martelo.obj-6218d7a0e57604a0b2b63c0a7e4313af.mesh"]
+
+source_file="res://contexts/equipment/weapons/models/pistol_1911/meshes/martelo.obj"
+dest_files=["res://.godot/imported/martelo.obj-6218d7a0e57604a0b2b63c0a7e4313af.mesh", "res://.godot/imported/martelo.obj-6218d7a0e57604a0b2b63c0a7e4313af.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=false
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

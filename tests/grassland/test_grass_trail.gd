@@ -59,3 +59,14 @@ func test_fade_happens_once_per_interval() -> void:
 		if trail.fade_is_due():
 			fades += 1
 	assert_eq(fades, 300, "60 s com uma apagada a cada 0.2 s")
+
+
+func test_vehicle_on_the_ground_marks_the_grass() -> void:
+	assert_true(GrassTrail.vehicle_touches_field(0.05, 0.4), "carro no chao amassa a grama")
+
+
+func test_vehicle_above_the_grass_does_not_mark_it() -> void:
+	assert_true(
+		not GrassTrail.vehicle_touches_field(3.0, 0.4),
+		"carro em cima da rampa nao amassa a grama de baixo"
+	)

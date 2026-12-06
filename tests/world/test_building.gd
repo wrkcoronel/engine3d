@@ -1,6 +1,6 @@
 extends TestCase
 
-const BUILDING_SCENE := "res://contexts/world/props/building.tscn"
+const BUILDING_SCENE := "res://contexts/scenery/world/props/building.tscn"
 
 
 func test_building_has_ruined_mesh_and_collision_pieces() -> void:

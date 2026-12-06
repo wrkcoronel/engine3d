@@ -40,6 +40,7 @@ func start(test: TestCase, position: Vector3, yaw_degrees: float) -> void:
 	test.spawn(main)
 	car = main.get_node("Car") as Car
 	car.input.from_keyboard = false
+	car.parking_brake_engaged = false
 	car.global_position = position
 	car.rotation.y = deg_to_rad(yaw_degrees)
 	car.linear_velocity = Vector3.ZERO

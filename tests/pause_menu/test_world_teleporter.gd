@@ -41,6 +41,17 @@ func test_motel_target_places_player_and_vehicle_in_courtyard() -> void:
 	assert_near(vehicle_target.origin.z, 182.0, 0.01, "z do carro no motel")
 
 
+func test_forest_target_places_player_on_the_trail() -> void:
+	var forest_transform := Transform3D(Basis.IDENTITY, Vector3(-200.0, 0.0, 165.0))
+	var player_target := WorldTeleporter.forest_target_transform(forest_transform, false)
+	var vehicle_target := WorldTeleporter.forest_target_transform(forest_transform, true)
+	assert_near(player_target.origin.x, -134.0, 0.01, "x do jogador na trilha")
+	assert_near(player_target.origin.z, 201.0, 0.01, "z do jogador na trilha")
+	assert_near(vehicle_target.origin.x, -122.0, 0.01, "carro fica fora da floresta")
+	var facing := -player_target.basis.z
+	assert_near(facing.x, -1.0, 0.01, "olha para dentro da floresta, no oeste")
+
+
 func test_bring_car_places_vehicle_ahead_of_player() -> void:
 	var player_transform := Transform3D(Basis.IDENTITY, Vector3(10.0, 1.0, 20.0))
 	var target := WorldTeleporter.bring_car_target_transform(player_transform)

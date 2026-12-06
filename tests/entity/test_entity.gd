@@ -1,9 +1,9 @@
 extends TestCase
 
-const ENTITY_SCENE := "res://contexts/entity/entity.tscn"
+const ENTITY_SCENE := "res://contexts/characters/entity/entity.tscn"
 const MAIN_SCENE := "res://app/main.tscn"
-const TRACER_SCENE := "res://contexts/weapons/effects/tracer.tscn"
-const IMPACT_SCENE := "res://contexts/weapons/effects/impact.tscn"
+const TRACER_SCENE := "res://contexts/equipment/weapons/effects/tracer.tscn"
+const IMPACT_SCENE := "res://contexts/equipment/weapons/effects/impact.tscn"
 
 
 func test_entity_scene_loads_and_reacts_to_weapon_hit() -> void:

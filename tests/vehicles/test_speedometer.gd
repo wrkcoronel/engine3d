@@ -56,7 +56,7 @@ func test_readout_pads_speed_with_dim_zeros() -> void:
 
 
 func _make_speedometer() -> Speedometer:
-	var scene := load("res://contexts/vehicles/ui/speedometer.tscn") as PackedScene
+	var scene := load("res://contexts/transport/vehicles/ui/speedometer.tscn") as PackedScene
 	var speedometer := scene.instantiate() as Speedometer
 	spawn(speedometer)
 	speedometer.set_rpm_scale(REDLINE_RPM)

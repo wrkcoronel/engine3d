@@ -1,0 +1,84 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://contexts/transport/vehicles/car.gd" id="1_car"]
+[ext_resource type="PackedScene" path="res://contexts/transport/vehicles/ui/speedometer.tscn" id="2_speedo"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/visual/car_camera.gd" id="3_cam"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/visual/car_tire_fx.gd" id="4_tires"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/lighting/car_lights.gd" id="99_lights"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/suspension/car_suspension.gd" id="5_suspension"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/driving/car_tires.gd" id="6_tire_grip"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/visual/car_wheels.gd" id="7_wheels"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/driving/car_engine.gd" id="8_engine"]
+[ext_resource type="PackedScene" path="res://contexts/transport/vehicles/models/gol_gti.glb" id="9_gol"]
+
+[sub_resource type="PhysicsMaterial" id="body_material"]
+friction = 0.4
+
+[sub_resource type="BoxShape3D" id="car_body_shape"]
+size = Vector3(1.66, 0.65, 2.9)
+
+[sub_resource type="BoxShape3D" id="car_hood_shape"]
+size = Vector3(1.66, 0.52, 1.1)
+
+[sub_resource type="BoxShape3D" id="car_cabin_shape"]
+size = Vector3(1.5, 0.4, 2.3)
+
+; CORPO RIGIDO: quem apoia o carro sao os 4 raios de suspensao (no Suspension).
+; Tres caixas seguem o modelo: o capo (ate 0.82 m), a carroceria de tras (ate 0.95 m) e a cabine (0.95 a 1.35 m).
+; A de baixo e so a carroceria: comeca 0.3 m acima do chao, na altura do pneu com a mola no fim do curso.
+; A inercia e fixa nos valores que a caixa unica antiga dava, para o carro manter o mesmo comportamento.
+; O centro de massa fica baixo (0.45 m) para o carro nao capotar a toa em curva.
+; linear_damp_mode = substituir com 0: sem o freio invisivel do Godot, quem freia e o arrasto do ar.
+[node name="Car" type="RigidBody3D" groups=["vehicles"]]
+collision_layer = 1
+collision_mask = 1
+mass = 1000.0
+inertia = Vector3(1601.667, 1607.885, 430.7566)
+physics_material_override = SubResource("body_material")
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.45, -0.25)
+linear_damp_mode = 1
+can_sleep = false
+continuous_cd = true
+script = ExtResource("1_car")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0.55)
+shape = SubResource("car_body_shape")
+
+[node name="HoodCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -1.45)
+shape = SubResource("car_hood_shape")
+
+[node name="CabinCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.45)
+shape = SubResource("car_cabin_shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("9_gol")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.035)
+
+[node name="Speedometer" parent="." instance=ExtResource("2_speedo")]
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_cam")
+transform = Transform3D(1, 0, 0, 0, 0.98, 0.1987, 0, -0.1987, 0.98, 0, 3.0, 6.5)
+
+[node name="TireFx" type="Node" parent="."]
+script = ExtResource("4_tires")
+
+[node name="Lights" type="Node" parent="."]
+script = ExtResource("99_lights")
+
+[node name="Suspension" type="Node" parent="."]
+script = ExtResource("5_suspension")
+
+[node name="Tires" type="Node" parent="."]
+script = ExtResource("6_tire_grip")
+
+[node name="Wheels" type="Node" parent="."]
+script = ExtResource("7_wheels")
+
+[node name="Engine" type="Node" parent="."]
+script = ExtResource("8_engine")

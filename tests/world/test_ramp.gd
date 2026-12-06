@@ -1,6 +1,6 @@
 extends TestCase
 
-const RAMP_SCENE := "res://contexts/world/props/ramp.tscn"
+const RAMP_SCENE := "res://contexts/scenery/world/props/ramp.tscn"
 const TOLERANCE := 0.005
 const TRANSITION_START_Z := 2.0
 const TRANSITION_TOP_LEFT_LOW := 6

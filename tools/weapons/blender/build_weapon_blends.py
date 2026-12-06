@@ -11,10 +11,10 @@ from godot_scene_reader import GodotScene, numbers, read_material, res_to_file, 
 from weapon_animation_keys import add_animations, godot_axes_matrix
 
 WEAPON_SCENES = {
-    "pistol_1911": "contexts/weapons/models/pistol_1911/pistol_1911.tscn",
-    "boito_pump": "contexts/weapons/models/boito_pump/boito_pump.tscn",
-    "carbine_22": "contexts/weapons/models/carbine_22/carbine_22.tscn",
-    "hunting_rifle": "contexts/weapons/models/hunting_rifle/hunting_rifle.tscn",
+    "pistol_1911": "contexts/equipment/weapons/models/pistol_1911/pistol_1911.tscn",
+    "boito_pump": "contexts/equipment/weapons/models/boito_pump/boito_pump.tscn",
+    "carbine_22": "contexts/equipment/weapons/models/carbine_22/carbine_22.tscn",
+    "hunting_rifle": "contexts/equipment/weapons/models/hunting_rifle/hunting_rifle.tscn",
 }
 GODOT_TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 BLENDER_TO_GODOT = GODOT_TO_BLENDER.inverted()

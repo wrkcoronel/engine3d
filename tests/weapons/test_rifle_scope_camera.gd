@@ -1,6 +1,6 @@
 extends TestCase
 
-const RIFLE_SCENE := "res://contexts/weapons/models/hunting_rifle/hunting_rifle.tscn"
+const RIFLE_SCENE := "res://contexts/equipment/weapons/models/hunting_rifle/hunting_rifle.tscn"
 const SCOPE_CAMERA_PATH := "Visual/Luneta/Imagem/Camera"
 const WORLD_LAYER := 1
 

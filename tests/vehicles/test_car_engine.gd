@@ -119,6 +119,16 @@ func test_manual_s_always_brakes() -> void:
 	engine.free()
 
 
+func test_idle_throttle_does_not_brake_when_stopped() -> void:
+	var engine := CarEngine.new()
+	engine.update(0.0, 0.0, FRAME_TIME)
+	assert_true(not engine.wants_brake(), "sem pedal o carro nao freia parado")
+	engine.manual = true
+	engine.update(0.0, 0.0, FRAME_TIME)
+	assert_true(not engine.wants_brake(), "no manual sem pedal tambem nao freia parado")
+	engine.free()
+
+
 func _speed_for_rpm(engine: CarEngine, target_rpm: float) -> float:
 	var rpm_at_one_meter_per_second := CarEngine.engine_rpm_for(1.0, engine.total_ratio())
 	return target_rpm / rpm_at_one_meter_per_second

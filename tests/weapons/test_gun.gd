@@ -2,7 +2,7 @@ extends TestCase
 
 const GAME_SCENE := "res://app/main.tscn"
 const GUN_PATH := "Player/Head/Camera/Gun"
-const GUN_SCENE := "res://contexts/weapons/gun.tscn"
+const GUN_SCENE := "res://contexts/equipment/weapons/gun.tscn"
 const WEAPON_COUNT := 4
 
 

@@ -1,6 +1,6 @@
 extends TestCase
 
-const MATERIAL_PATH := "res://contexts/grassland/materials/grass_material.tres"
+const MATERIAL_PATH := "res://contexts/scenery/grassland/materials/grass_material.tres"
 
 
 func test_near_chunk_is_denser_than_far_chunk() -> void:

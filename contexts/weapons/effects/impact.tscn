@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://contexts/weapons/effects/impact.gd" id="1_impact"]
-
-[node name="Impact" type="Decal"]
-size = Vector3(0.14, 0.4, 0.14)
-script = ExtResource("1_impact")

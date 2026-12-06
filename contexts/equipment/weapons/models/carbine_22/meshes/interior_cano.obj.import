@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://qet2p77v7xhv"
+path="res://.godot/imported/interior_cano.obj-f04029bdfa01fb2b16de03218f15b988.mesh"
+
+[deps]
+
+files=["res://.godot/imported/interior_cano.obj-f04029bdfa01fb2b16de03218f15b988.mesh"]
+
+source_file="res://contexts/equipment/weapons/models/carbine_22/meshes/interior_cano.obj"
+dest_files=["res://.godot/imported/interior_cano.obj-f04029bdfa01fb2b16de03218f15b988.mesh", "res://.godot/imported/interior_cano.obj-f04029bdfa01fb2b16de03218f15b988.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=false
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -19,8 +19,10 @@ entendido na primeira leitura. Estas regras valem para qualquer codigo que a IA 
 
 ## Tamanho e estrutura
 - Arquivo com no maximo 300 linhas (regra `max-file-lines` do `gdlintrc`). Passou disso: dividir
-  em componentes, como `contexts/weapons/` e `contexts/vehicles/components/`.
-- Cada contexto mora na sua pasta em `contexts/`. O `.gd` principal orquestra; as partes ficam
+  em componentes, como `contexts/equipment/weapons/` e `contexts/transport/vehicles/components/`.
+- Cada contexto mora na sua pasta em `contexts/<grupo>/`. Grupos: `scenery/` (mapa e lugares),
+  `characters/`, `equipment/`, `interface/` e `transport/`. Contexto novo entra no grupo do seu
+  tipo. O `.gd` principal orquestra; as partes ficam
   em `components/`.
 - Quando `components/` ficar grande, separar em subpastas pelo assunto (o que o componente faz).
   Exemplo, o carro: `driving/`, `ground/`, `visual/` e `telemetry/`.
@@ -69,7 +71,7 @@ Rodar, nesta ordem, e deixar tudo limpo:
 
 ## Organizacao dos testes
 - Uma pasta por contexto, sem subpastas do codigo: o teste de
-  `contexts/vehicles/components/driving/car_grip.gd` fica em `tests/vehicles/test_car_grip.gd`
+  `contexts/transport/vehicles/components/driving/car_grip.gd` fica em `tests/vehicles/test_car_grip.gd`
   (as subpastas de `components/` tambem nao se repetem nos testes). Codigo de
   `shared/` testa em `tests/shared/`. O nome e o do arquivo testado com `test_` na frente.
 - Cenarios (o jogo rodando com o carro sendo dirigido por codigo) ficam em `scenarios/` dentro da

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ckw33a0wwtw8x"
+path="res://.godot/imported/seguranca.obj-fe230b3a01913420e1d7412b2b8129bd.mesh"
+
+[deps]
+
+files=["res://.godot/imported/seguranca.obj-fe230b3a01913420e1d7412b2b8129bd.mesh"]
+
+source_file="res://contexts/equipment/weapons/models/boito_pump/meshes/seguranca.obj"
+dest_files=["res://.godot/imported/seguranca.obj-fe230b3a01913420e1d7412b2b8129bd.mesh", "res://.godot/imported/seguranca.obj-fe230b3a01913420e1d7412b2b8129bd.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=false
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

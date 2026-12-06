@@ -112,7 +112,8 @@ func save_report(reason: String) -> String:
 	_write_file(REPORTS_FOLDER + LATEST_REPORT_FILE, report_text)
 	var full_path := ProjectSettings.globalize_path(report_path)
 	print("relatorio de telemetria salvo em ", full_path)
-	_show_notice("Relatorio salvo: " + full_path)
+	var notice_title := tr("Relatorio salvo:")
+	_show_notice(notice_title + " " + full_path)
 	return full_path
 
 
@@ -132,13 +133,14 @@ func _file_timestamp() -> String:
 
 func _overlay_text() -> String:
 	var lines: PackedStringArray = []
-	lines.append("TELEMETRIA  (F3 esconde, F2 salva relatorio)")
-	lines.append("controlando: " + history.current_source)
+	lines.append(tr("TELEMETRIA  (F3 esconde, F2 salva relatorio)"))
+	var controlling_title := tr("controlando:")
+	lines.append(controlling_title + " " + history.current_source)
 	var state_lines := history.latest_sample.split(" | ")
 	lines.append_array(state_lines)
 	lines.append(history.latest_performance)
 	lines.append("")
-	lines.append("ultimos eventos:")
+	lines.append(tr("ultimos eventos:"))
 	lines.append_array(PackedStringArray(history.recent_events(OVERLAY_EVENT_COUNT)))
 	return "\n".join(lines)
 

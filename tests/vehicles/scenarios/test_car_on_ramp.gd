@@ -35,15 +35,52 @@ func test_reverses_down_the_ramp() -> void:
 	assert_true(scenario.worst_wheel_sink > MAX_WHEEL_SINK, "nenhuma roda entra no chao")
 
 
-func test_stops_on_ramp_and_stays() -> void:
+func test_rolls_back_down_ramp_with_gravity() -> void:
 	var scenario := CarScenario.new()
-	scenario.start(self, Vector3(RAMP_CENTER_X, 0.1, 10.0), 0.0)
-	await scenario.drive(300, _climb_then_brake)
-	var stopped_at := scenario.car.global_position.z
+	scenario.start(self, Vector3(RAMP_CENTER_X, 4.2, -20.0), 0.0)
+	await scenario.drive(300, _release_everything)
+	assert_true(scenario.car.global_position.z > -5.0, "de frente para cima desce pela gravidade")
+	assert_true(scenario.worst_wheel_sink > MAX_WHEEL_SINK, "nenhuma roda entra no chao")
+
+
+func test_rolls_forward_down_ramp_with_gravity() -> void:
+	var scenario := CarScenario.new()
+	scenario.start(self, Vector3(RAMP_CENTER_X, 4.2, -20.0), 180.0)
+	await scenario.drive(300, _release_everything)
+	assert_true(scenario.car.global_position.z > -5.0, "de frente para baixo desce pela gravidade")
+	assert_true(scenario.worst_wheel_sink > MAX_WHEEL_SINK, "nenhuma roda entra no chao")
+
+
+func test_parked_car_stays_still_on_ramp() -> void:
+	var scenario := CarScenario.new()
+	scenario.start(self, Vector3(RAMP_CENTER_X, 4.2, -20.0), 0.0)
+	scenario.car.parking_brake_engaged = true
 	await scenario.drive(60, _release_everything)
-	var drift := absf(scenario.car.global_position.z - stopped_at)
-	assert_true(stopped_at < -14.0, "parou no meio da rampa")
-	assert_true(drift < 0.1, "parado na rampa nao escorrega")
+	var parked_at := scenario.car.global_position
+	await scenario.drive(600, _release_everything)
+	var drift := scenario.car.global_position.distance_to(parked_at)
+	assert_true(drift < 0.02, "estacionado na rampa o carro nao se mexe")
+
+
+func test_parked_car_facing_down_stays_still_on_ramp() -> void:
+	var scenario := CarScenario.new()
+	scenario.start(self, Vector3(RAMP_CENTER_X, 4.2, -20.0), 180.0)
+	scenario.car.parking_brake_engaged = true
+	await scenario.drive(60, _release_everything)
+	var parked_at := scenario.car.global_position
+	await scenario.drive(600, _release_everything)
+	var drift := scenario.car.global_position.distance_to(parked_at)
+	assert_true(drift < 0.02, "estacionado de frente para baixo o carro nao se mexe")
+
+
+func test_releasing_parking_brake_rolls_down_ramp() -> void:
+	var scenario := CarScenario.new()
+	scenario.start(self, Vector3(RAMP_CENTER_X, 4.2, -20.0), 0.0)
+	scenario.car.parking_brake_engaged = true
+	await scenario.drive(120, _release_everything)
+	scenario.car.parking_brake_engaged = false
+	await scenario.drive(300, _release_everything)
+	assert_true(scenario.car.global_position.z > -5.0, "soltando o freio de mao o carro desce")
 
 
 func test_handbrake_drags_front_wheel_drive_launch() -> void:
@@ -65,17 +102,6 @@ func test_handbrake_drags_front_wheel_drive_launch() -> void:
 
 func _reverse(driven_car: Car) -> void:
 	driven_car.input.throttle = -1.0
-
-
-func _climb_then_brake(driven_car: Car) -> void:
-	var reached_middle := driven_car.global_position.z < -16.0
-	if not reached_middle:
-		CarScenario.hold_speed(10.0).call(driven_car)
-		return
-	var still_moving_forward := driven_car.linear_velocity.dot(-driven_car.global_basis.z) > 0.6
-	driven_car.input.throttle = 0.0
-	if still_moving_forward:
-		driven_car.input.throttle = -1.0
 
 
 func _release_everything(driven_car: Car) -> void:

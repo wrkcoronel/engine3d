@@ -1,6 +1,6 @@
 extends TestCase
 
-const WORLD_SCENE := "res://contexts/world/world.tscn"
+const WORLD_SCENE := "res://contexts/scenery/world/world.tscn"
 
 
 func test_dark_sky_has_almost_no_light_and_shows_stars() -> void:
