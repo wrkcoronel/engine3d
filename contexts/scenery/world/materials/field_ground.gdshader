@@ -6,6 +6,7 @@ uniform vec3 straw_color : source_color = vec3(0.4, 0.3, 0.1);
 uniform vec3 straw_dark_color : source_color = vec3(0.25, 0.2, 0.07);
 uniform float carpet_start = 30.0;
 uniform float carpet_full = 80.0;
+uniform vec4 cutout_rect = vec4(0.0, 0.0, 0.0, 0.0);
 
 varying vec3 world_position;
 
@@ -29,6 +30,12 @@ void vertex() {
 }
 
 void fragment() {
+	bool has_cutout = cutout_rect.z > cutout_rect.x && cutout_rect.w > cutout_rect.y;
+	bool inside_x = world_position.x > cutout_rect.x && world_position.x < cutout_rect.z;
+	bool inside_z = world_position.z > cutout_rect.y && world_position.z < cutout_rect.w;
+	if (has_cutout && inside_x && inside_z) {
+		discard;
+	}
 	float distance_to_camera = distance(world_position, CAMERA_POSITION_WORLD);
 	float far_amount = smoothstep(carpet_start, carpet_full, distance_to_camera);
 	float fine_noise = value_noise(world_position.xz * 0.6);

@@ -88,56 +88,7 @@ static func _add_curbs(pieces: Array[MotelPiece]) -> void:
 
 
 static func _add_courtyard_pool(pieces: Array[MotelPiece]) -> void:
-	var min_x := MotelConstants.POOL_MIN_X
-	var max_x := MotelConstants.POOL_MAX_X
-	var min_z := MotelConstants.POOL_MIN_Z
-	var max_z := MotelConstants.POOL_MAX_Z
-
-	pieces.append(
-		MotelPiece.from_bounds(
-			Vector3(min_x, 0.0, min_z), Vector3(max_x, 0.03, max_z), "concrete", false
-		)
-	)
-	pieces.append(
-		MotelPiece.from_bounds(
-			Vector3(min_x + 1.35, 0.03, min_z + 1.35),
-			Vector3(max_x - 1.35, 0.055, max_z - 1.35),
-			"pool_water",
-			false
-		)
-	)
-	pieces.append(
-		MotelPiece.from_bounds(
-			Vector3(min_x + 1.15, 0.03, min_z + 1.15),
-			Vector3(max_x - 1.15, 0.06, min_z + 1.35),
-			"paint_white",
-			false
-		)
-	)
-	pieces.append(
-		MotelPiece.from_bounds(
-			Vector3(min_x + 1.15, 0.03, max_z - 1.35),
-			Vector3(max_x - 1.15, 0.06, max_z - 1.15),
-			"paint_white",
-			false
-		)
-	)
-	pieces.append(
-		MotelPiece.from_bounds(
-			Vector3(min_x + 1.15, 0.03, min_z + 1.35),
-			Vector3(min_x + 1.35, 0.06, max_z - 1.35),
-			"paint_white",
-			false
-		)
-	)
-	pieces.append(
-		MotelPiece.from_bounds(
-			Vector3(max_x - 1.35, 0.03, min_z + 1.35),
-			Vector3(max_x - 1.15, 0.06, max_z - 1.35),
-			"paint_white",
-			false
-		)
-	)
+	pieces.append_array(MotelPool.build_basin())
 
 
 static func _add_pool_fence(pieces: Array[MotelPiece]) -> void:

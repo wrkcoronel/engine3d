@@ -8,6 +8,7 @@ func _ready() -> void:
 	var pieces := collect_all_pieces()
 	_attach_meshes(pieces)
 	_attach_collisions(pieces)
+	_add_pool_water()
 	_add_lights()
 	_add_signs()
 	_add_room_plaques()
@@ -47,6 +48,14 @@ func _attach_collisions(pieces: Array[MotelPiece]) -> void:
 	var shapes := MotelMeshBuilder.build_collision_shapes(pieces)
 	for collision: CollisionShape3D in shapes:
 		add_child(collision)
+	add_child(MotelPool.steps_ramp_collision())
+
+
+func _add_pool_water() -> void:
+	var pool_water := PoolWaterVolume.new()
+	pool_water.name = "PoolWater"
+	pool_water.setup()
+	add_child(pool_water)
 
 
 func _add_lights() -> void:

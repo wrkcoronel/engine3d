@@ -39,6 +39,7 @@ func effects_parent() -> Node:
 func _cast(world: World3D, origin: Vector3, direction: Vector3) -> Dictionary:
 	var end_point := origin + direction * shoot_range
 	var query := PhysicsRayQueryParameters3D.create(origin, end_point, collision_mask)
+	query.collide_with_areas = true
 	return world.direct_space_state.intersect_ray(query)
 
 

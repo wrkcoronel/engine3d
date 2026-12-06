@@ -30,6 +30,7 @@ static func build_palette() -> Dictionary:
 	palette["tv_screen"] = _metallic(Color(0.06, 0.07, 0.08), 0.2, 0.15)
 	palette["mirror"] = _metallic(Color(0.72, 0.78, 0.82), 0.92, 0.1)
 	palette["pool_water"] = _water(Color(0.12, 0.62, 0.68, 0.88))
+	palette["pool_tile"] = _matte(Color(0.24, 0.58, 0.68), 0.35)
 	palette["fence_white"] = _matte(Color(0.9, 0.9, 0.88), 0.65)
 	palette["lounge_yellow"] = _matte(Color(0.88, 0.68, 0.18), 0.75)
 	palette["foliage"] = _matte(Color(0.22, 0.38, 0.18), 0.9)

@@ -25,6 +25,7 @@ var _crouch_t := 0.0
 var _slide_dir := Vector3.ZERO
 var _slide_speed := 0.0
 var _telemetry := PlayerTelemetry.new()
+var _water := PlayerWater.new()
 
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _shape: CapsuleShape3D = _collision.shape
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_rig.collision = _collision
 	_head.bind(_rig)
 	_mouse_look.bind(self, _head, _rig)
+	_water.setup_overlay(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,10 +97,19 @@ func _physics_process(delta: float) -> void:
 	)
 	_rig.is_sprinting = is_sprinting
 
-	if not is_on_floor():
+	var water_volume := _current_water_volume()
+	var water_surface := water_volume.surface_y() if water_volume != null else NAN
+	var water_depth := PlayerWater.submersion_depth(_feet_y(), water_surface)
+	var swimming := PlayerWater.is_swimming(water_depth)
+	var swim_up := Input.is_physical_key_pressed(KEY_SPACE)
+
+	if swimming:
+		is_sliding = false
+		velocity.y = _swimming_vertical_velocity(water_depth, swim_up, crouch_held, delta)
+	elif not is_on_floor():
 		var mult := GRAVITY_MULT * (FALL_MULT if velocity.y < 0.0 else 1.0)
 		velocity += get_gravity() * mult * delta
-	elif Input.is_physical_key_pressed(KEY_SPACE) and not _crouching:
+	elif swim_up and not _crouching:
 		velocity.y = JUMP_VELOCITY
 
 	if is_sliding:
@@ -111,11 +122,16 @@ func _physics_process(delta: float) -> void:
 			speed = CROUCH_SPEED
 		elif is_sprinting:
 			speed = SPRINT_SPEED
+		speed *= PlayerWater.speed_multiplier(water_depth)
 		var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
 	_step_up()
 	move_and_slide()
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	_water.update_interaction(
+		water_volume, global_position, horizontal_speed, _camera.global_position.y, delta
+	)
 	_report_telemetry(delta)
 
 
@@ -134,7 +150,10 @@ func _step_up() -> void:
 	if flat.length() < 0.1:
 		return
 	var ahead := flat.normalized() * 0.15
-	if not test_move(global_transform, ahead):
+	var obstacle := KinematicCollision3D.new()
+	if not test_move(global_transform, ahead, obstacle):
+		return
+	if _is_walkable_slope(obstacle.get_normal()):
 		return
 	var raised := global_transform.translated(Vector3.UP * STEP_HEIGHT)
 	if test_move(global_transform, Vector3.UP * STEP_HEIGHT) or test_move(raised, ahead):
@@ -147,5 +166,28 @@ func _step_up() -> void:
 		global_position.y += STEP_HEIGHT + landing.get_travel().y
 
 
+func _is_walkable_slope(surface_normal: Vector3) -> bool:
+	var slope_angle := surface_normal.angle_to(Vector3.UP)
+	return slope_angle <= floor_max_angle
+
+
+func _swimming_vertical_velocity(
+	water_depth: float, swim_up: bool, crouch_held: bool, delta: float
+) -> float:
+	var standing_on_bottom := is_on_floor() and not swim_up
+	if standing_on_bottom:
+		return 0.0
+	return PlayerWater.vertical_velocity(velocity.y, water_depth, swim_up, crouch_held, delta)
+
+
 func _can_stand() -> bool:
 	return not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT))
+
+
+func _feet_y() -> float:
+	return global_position.y - STAND_HEIGHT * 0.5
+
+
+func _current_water_volume() -> PoolWaterVolume:
+	var sample_point := Vector3(global_position.x, _feet_y() + 0.15, global_position.z)
+	return PlayerWater.find_volume_at(get_tree(), sample_point)

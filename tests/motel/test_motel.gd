@@ -116,6 +116,42 @@ func test_invisible_boundary_walls_block_leaving_when_enabled() -> void:
 	assert_true(not hit.is_empty(), "parede invisivel bloqueia saida pela rua")
 
 
+func test_motel_pool_has_animated_water_surface() -> void:
+	var env := (load(MOTEL_SCENE) as PackedScene).instantiate() as Node3D
+	spawn(env)
+	var water_surface := env.get_node_or_null("Motel/PoolWater/WaterSurface") as MeshInstance3D
+	assert_true(water_surface != null, "piscina tem malha propria de agua")
+	if water_surface != null:
+		assert_true(water_surface.material_override is ShaderMaterial, "agua usa shader animado")
+
+
+func test_pool_is_enterable_in_main_and_reacts_to_gunshots() -> void:
+	var scene := _spawn_main()
+	var origin := (scene.get_node("MotelEnvironment") as Node3D).global_position
+	var water := scene.get_node("MotelEnvironment/Motel/PoolWater") as PoolWaterVolume
+	await tree.physics_frame
+	await tree.physics_frame
+	var space_state := scene.get_world_3d().direct_space_state
+	var pool_center := origin + PoolWaterVolume.surface_center()
+	var floor_query := PhysicsRayQueryParameters3D.create(
+		pool_center + Vector3(0.0, 1.5, 0.0), pool_center + Vector3(0.0, -3.0, 0.0)
+	)
+	var floor_hit := space_state.intersect_ray(floor_query)
+	assert_true(not floor_hit.is_empty(), "piscina tem fundo solido abaixo do chao")
+	if not floor_hit.is_empty():
+		var floor_point := floor_hit["position"] as Vector3
+		assert_near(floor_point.y, PoolWaterVolume.BASIN_FLOOR_Y, 0.08, "fundo da piscina no nivel")
+
+	var shot_query := PhysicsRayQueryParameters3D.create(
+		pool_center + Vector3(0.0, 2.0, 0.0), pool_center + Vector3(0.0, -2.0, 0.0)
+	)
+	shot_query.collide_with_areas = true
+	var shot_hit := space_state.intersect_ray(shot_query)
+	assert_eq(shot_hit.get("collider"), water, "tiro acerta o volume de agua antes do fundo")
+	var splash_sound := WaterSplash.build_splash_sound()
+	assert_true(splash_sound.data.size() > 0, "som procedural de respingo gerado")
+
+
 func _assert_ray_clear(
 	space_state: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, label: String
 ) -> void:
