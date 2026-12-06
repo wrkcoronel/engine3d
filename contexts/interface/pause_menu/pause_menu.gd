@@ -137,6 +137,11 @@ func teleport_to_motel() -> void:
 	close_menu()
 
 
+func teleport_to_forest() -> void:
+	WorldTeleporter.teleport_to_forest(get_tree())
+	close_menu()
+
+
 func bring_car_to_player() -> void:
 	WorldTeleporter.bring_car_to_player(get_tree())
 	close_menu()
@@ -155,6 +160,7 @@ func _connect_view() -> void:
 	_view.entity_toggled.connect(toggle_entity_enabled)
 	_view.teleport_ramp_requested.connect(teleport_to_ramp)
 	_view.teleport_motel_requested.connect(teleport_to_motel)
+	_view.teleport_forest_requested.connect(teleport_to_forest)
 	_view.bring_car_requested.connect(bring_car_to_player)
 	_view.teleport_to_car_requested.connect(teleport_to_car)
 

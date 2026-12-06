@@ -3,6 +3,7 @@ extends RefCounted
 
 const RAMPS_GROUP := "ramps"
 const MOTELS_GROUP := "motels"
+const FORESTS_GROUP := "forests"
 const VEHICLES_GROUP := "vehicles"
 const RAMP_APPROACH_DISTANCE := 20.0
 const BRING_CAR_DISTANCE := 5.0
@@ -11,6 +12,9 @@ const PLAYER_GROUND_HEIGHT := 1.0
 const VEHICLE_GROUND_HEIGHT := 0.2
 const MOTEL_PLAYER_OFFSET := Vector3(0.5, 1.0, 4.5)
 const MOTEL_VEHICLE_OFFSET := Vector3(4.5, 0.2, 7.0)
+const FOREST_PLAYER_OFFSET := Vector3(66.0, 1.0, 36.0)
+const FOREST_VEHICLE_OFFSET := Vector3(78.0, 0.2, 36.0)
+const FOREST_FACING_DEGREES := 90.0
 
 
 static func ramp_target_transform(ramp_transform: Transform3D, for_vehicle: bool) -> Transform3D:
@@ -30,6 +34,18 @@ static func motel_target_transform(motel_transform: Transform3D, for_vehicle: bo
 		local_offset = MOTEL_VEHICLE_OFFSET
 	var target_origin := motel_transform.origin + flat_basis * local_offset
 	return Transform3D(flat_basis, target_origin)
+
+
+static func forest_target_transform(
+	forest_transform: Transform3D, for_vehicle: bool
+) -> Transform3D:
+	var flat_basis := _flat_basis(forest_transform.basis)
+	var local_offset := FOREST_PLAYER_OFFSET
+	if for_vehicle:
+		local_offset = FOREST_VEHICLE_OFFSET
+	var target_origin := forest_transform.origin + flat_basis * local_offset
+	var facing_into_forest := Basis(Vector3.UP, deg_to_rad(FOREST_FACING_DEGREES))
+	return Transform3D(flat_basis * facing_into_forest, target_origin)
 
 
 static func bring_car_target_transform(player_transform: Transform3D) -> Transform3D:
@@ -69,6 +85,15 @@ static func teleport_to_motel(tree: SceneTree) -> bool:
 		return false
 	var player_target := motel_target_transform(motel.global_transform, false)
 	var vehicle_target := motel_target_transform(motel.global_transform, true)
+	return _apply_teleport(tree, player_target, vehicle_target)
+
+
+static func teleport_to_forest(tree: SceneTree) -> bool:
+	var forest := _first_node_3d(tree, FORESTS_GROUP)
+	if forest == null:
+		return false
+	var player_target := forest_target_transform(forest.global_transform, false)
+	var vehicle_target := forest_target_transform(forest.global_transform, true)
 	return _apply_teleport(tree, player_target, vehicle_target)
 
 

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://contexts/scenery/motel/motel_environment.tscn" id="6_motel"]
 [ext_resource type="PackedScene" path="res://contexts/characters/entity/entity.tscn" id="7_entity"]
 [ext_resource type="PackedScene" path="res://contexts/interface/pause_menu/pause_menu.tscn" id="8_pause_menu"]
+[ext_resource type="PackedScene" path="res://contexts/scenery/forest/forest.tscn" id="9_forest"]
 [ext_resource type="Script" uid="uid://ljlfmiqwgcuf" path="res://shared/performance/performance_overlay.gd" id="99_performance"]
 
 [node name="Main" type="Node3D" unique_id=1879549894]
@@ -18,6 +19,9 @@ script = ExtResource("0_main")
 
 [node name="MotelEnvironment" parent="." unique_id=1122272642 instance=ExtResource("6_motel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 175)
+
+[node name="Forest" parent="." instance=ExtResource("9_forest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 165)
 
 [node name="Entity" parent="." unique_id=1325119132 instance=ExtResource("7_entity")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 188)

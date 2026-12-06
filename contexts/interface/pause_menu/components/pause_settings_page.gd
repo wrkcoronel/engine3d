@@ -6,6 +6,7 @@ signal window_mode_stepped(delta: int)
 signal entity_toggled
 signal teleport_ramp_requested
 signal teleport_motel_requested
+signal teleport_forest_requested
 signal bring_car_requested
 signal teleport_to_car_requested
 signal description_hovered(text: String)
@@ -135,6 +136,12 @@ func _build_tables() -> void:
 	)
 	_add_action_row(
 		_teleport_table,
+		"Floresta",
+		"Teleporta você para a trilha da floresta.",
+		_on_teleport_forest_pressed
+	)
+	_add_action_row(
+		_teleport_table,
 		"Trazer carro",
 		"Teleporta o carro para a sua frente.",
 		_on_bring_car_pressed
@@ -211,6 +218,10 @@ func _on_teleport_ramp_pressed() -> void:
 
 func _on_teleport_motel_pressed() -> void:
 	teleport_motel_requested.emit()
+
+
+func _on_teleport_forest_pressed() -> void:
+	teleport_forest_requested.emit()
 
 
 func _on_bring_car_pressed() -> void:
