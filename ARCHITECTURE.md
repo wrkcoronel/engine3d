@@ -10,97 +10,128 @@ documento explica o resto: onde cada coisa mora e por que.
 
 ```
 app/            monta os contextos em cenas jogaveis
-  main.tscn       mundo + motel + entidade + jogador + carro (F5 recarrega)
+  main.tscn       mundo + motel + floresta + fogueira + entidade + jogador + carro (F5 recarrega);
+                  o main.gd poe a fogueira na clareira da floresta
 
-contexts/       um contexto por assunto
-  world/          mapa: chao de trigal, ceu escuro com estrelas e lua, predios em ruinas,
-                  rampas e o muro
-    props/          building (predio em ruinas montado por codigo), ramp (transicao de 9 graus na base)
-    components/ruin/  ruin_layout (onde ficam paredes, colunas, lajes, ferragem e entulho),
-                      ruin_piece, ruin_mesh_arrays (junta tudo numa malha so por predio)
-    components/sky/   sky_preset(s) (o ceu escuro), sky_applier (aplica na lua, ceu, neblina e chao),
-                      world_sky (aplica ao abrir o mapa)
-    materials/      sky.gdshader (estrelas e lua), ruin_concrete.gdshader (janelas vazadas, fuligem, rachaduras),
-                    field_ground.gdshader (terra perto, palha longe)
-  motel/          prototipo simples de motel americano em L (2 andares, estacionamento, piscina,
-                  recepcao aberta com marquise, letreiro, 4 quartos mobiliados e arvores ao redor)
-    motel_environment.tscn  instancia o no Motel (posicionado no main.tscn)
-    motel.gd        orquestra as pecas, malhas, colisoes, luzes internas/externas e placas
-    components/     separados por assunto
-      building/       motel_structure, motel_walkways, motel_facade, motel_reception, motel_signs
-      interiors/      motel_room_interior, motel_west_room_interior, motel_reception_interior
-      grounds/        motel_lot, motel_road, motel_foliage, motel_boundary
-      geometry/       motel_constants, motel_piece, motel_materials, motel_mesh_builder
-  grassland/      capim alto com espigas, plantado em volta da camera por todo o mapa
-    grass_field.gd  orquestra: planta e apaga pedacos de 16 m (perto mais denso, ate 55 m) e leva o
-                    carro para o shader (limpa o capim sob ele e deixa o rastro)
-    components/grass/ grass_clump_mesh, grass_ribbon_arrays, grass_scatter, grass_streamer (quais
-                      pedacos e em qual nivel), grass_chunk, grass_clearing
-    components/trail/ grass_trail (mapa do rastro: janela de 320 m que acompanha a camera; apaga aos poucos, 30 s)
-    materials/      grass.gdshader (vento, amassado), grass_material
-  player/         corpo do jogador: movimento, pulo, correr, agachar, deslizar
-    components/     mouse_look, head_lean
-  weapons/        as quatro armas que o jogador carrega (1911, Boito Pump, carabina .22, rifle de caca)
-    gun.gd          orquestra: le o teclado, junta a pose final e decide tiro, recarga e conferencia
-    components/     separados por assunto
-      arsenal/        stats e catalogo das armas, municao, troca de arma (1-4, roda, Q), teclas
-      pose/           wall_avoid, cover_peek, aim, sway, recoil, sprint, holster (coldre/costas),
-                      sight (mira pelas miras da arma), pose_builder
-      firing/         gatilho (semi e automatico), dispersao, dano por distancia, tiro (raio),
-                      clarao, rastro, estojo ejetado, sons, e gun_firing (o disparo: quando pode atirar,
-                      gatilho seco, interromper recarga ou conferencia para atirar)
-      reload/         recarga de pente e da Boito cartucho por cartucho
-      check/          conferencia da municao (V segurado: pente na mao, tubo ou acao; R com a arma
-                      cheia: camara), furos do pente
-      action/         pecas que se mexem: corredica e cao da 1911, telha da Boito, ferrolho da .22
-                      e do rifle (recuam no tiro e na conferencia e ejetam o estojo)
-      scope/          a lente da luneta do rifle
-    models/         cenas das armas e cartuchos (malhas OBJ, materiais, sons). Os nomes dos nos
-                    ficam em portugues porque o codigo os acha pelo nome (ex.: Visual/Corpo)
-    ui/             shader da mira da luneta
-    effects/        impact (furo de bala, um Decal) e tracer (rastro)
-  flashlight/     a lanterna (tecla F), independente: apagar o no Flashlight do main.tscn tira ela do jogo
-    flashlight.gd   orquestra: sobe de baixo como o saque da pistola, fica na mao esquerda; ao mirar vai
-                    para baixo do cano; na luneta vai para o centro da mira; some com o jogador no carro
-    components/     flashlight_pose (onde fica em cada situacao), flashlight_sway (balanco ao andar e
-                    correr), flashlight_beam_texture (feixe amarelado com bola branca no centro)
-    models/         flashlight_visual (corpo, cabeca e lente)
-  entity/         entidade espectral humanoide, borrada e distorcida (observa, persegue, ataca e some)
-    entity.tscn     cena independente da entidade (instanciada no main.tscn)
-    entity.gd       orquestra cerebro, corpo espectral, efeitos de tela, audio 3D e reacao a tiros
-    materials/      entity_spectral.gdshader (refracao borrada + glitch), entity_screen_fx.gdshader
-    components/     separados por assunto
-      behavior/       entity_state, entity_brain, entity_relocator
-      visual/         entity_body (silhueta humanoide + eco fantasma + brilho sutil dos olhos)
-      effects/        entity_screen_fx (vinheta/estatica), entity_audio (zumbido/chiado 3D procedural)
-  pause_menu/     menu de pausa (tecla Esc) e configuracoes salvas em user://settings.cfg
-    pause_menu.tscn cena independente do menu de pausa (instanciada no main.tscn)
-    pause_menu.gd   orquestra abertura no Esc, pausa do SceneTree, abas, teleporte e salvamento
-    materials/      pause_backdrop.gdshader (gradiente escuro e desfoque sutil sobre a cena pausada)
-    components/     pause_menu_view, pause_settings_page, pause_settings_row, pause_menu_style,
-                    window_mode_settings, entity_toggle, world_teleporter, pause_settings_store
-  vehicles/       carro (corpo rigido com suspensao, tracao dianteira)
-    car.gd          orquestra: forcas das rodas, entrar/sair, desvirar
-    components/     separados por assunto
-      driving/        input, engine (motor e cambio de 5 marchas, AUTO ou MANUAL), steering (volante),
-                      tires (atrito do pneu), wheel_command, upright (desvirar com R ou A/D),
-                      seat (entrar/sair)
-      suspension/     suspension (raios e molas das 4 rodas), wheel_ground (o que cada roda ve)
-      visual/         wheels (rodas na altura da mola), tire_fx (junta fumaca e marcas), skid_marks
-                      (marcas de pneu no chao), camera
-      smoke/          tire_slip_smoke (quanta fumaca cada situacao faz), smoke_puff_texture (nuvem
-                      procedural), smoke_emitters, car_smoke (pneus e escapamento, com vento)
-      lighting/       car_lights (tecla L), headlights (dois SpotLight3D, baixo e alto), taillights
-                      (lanternas e luz de freio), beam_mode, light_meshes
-      telemetry/      telemetry, telemetry_context, telemetry_frame, body_contact
-                      (eventos e anomalias)
-    ui/             speedometer (HUD), speed_readout (velocidade), gear_badge (caixa da marcha), rpm_bar (barra de rpm), italic_font
+contexts/       um contexto por assunto, agrupados por tipo
+  scenery/         cenario: o mapa e os lugares
+    world/          mapa: chao de trigal, ceu escuro com estrelas e lua, predios em ruinas,
+                    rampas e o muro
+      props/          building (predio em ruinas montado por codigo), ramp (transicao de 9 graus na base)
+      components/ruin/  ruin_layout (onde ficam paredes, colunas, lajes, ferragem e entulho),
+                        ruin_piece, ruin_mesh_arrays (junta tudo numa malha so por predio)
+      components/sky/   sky_preset(s) (o ceu escuro), sky_applier (aplica na lua, ceu, neblina e chao),
+                        world_sky (aplica ao abrir o mapa)
+      materials/      sky.gdshader (estrelas e lua), ruin_concrete.gdshader (janelas vazadas, fuligem, rachaduras),
+                      field_ground.gdshader (terra perto, palha longe)
+    motel/          prototipo simples de motel americano em L (2 andares, estacionamento, piscina,
+                    recepcao aberta com marquise, letreiro, 4 quartos mobiliados e arvores ao redor)
+      motel_environment.tscn  instancia o no Motel (posicionado no main.tscn)
+      motel.gd        orquestra as pecas, malhas, colisoes, luzes internas/externas e placas
+      components/     separados por assunto
+        building/       motel_structure, motel_walkways, motel_facade, motel_reception, motel_signs
+        interiors/      motel_room_interior, motel_west_room_interior, motel_reception_interior
+        grounds/        motel_lot, motel_road, motel_foliage, motel_boundary, motel_pool (os degraus da
+                        piscina so aparecem; quem segura o jogador e uma rampa invisivel, PoolStepsRamp,
+                        para ele descer e subir sem pular)
+        geometry/       motel_constants, motel_piece, motel_materials, motel_mesh_builder
+    forest/         floresta de noite (120 x 120 m) no fim da estrada, a oeste do motel: chao com
+                    morros e buracos, arvores finas sem folhas, arvores novas, moitas de galhos,
+                    galhos no chao, tocos, troncos caidos e uma trilha (pausa > Teleporte > Floresta)
+      forest.gd       orquestra: monta o chao, planta cada camada em celulas de 16 m e liga o filtro
+      components/ground/ forest_terrain (altura do chao: morros, buracos e borda no nivel do campo),
+                        forest_floor (malha e colisao do chao, um ponto por metro)
+      components/trees/ forest_layers (o que plantar, quanto e ate onde se ve), forest_layer,
+                        forest_cell (planta uma camada na celula, com colisao), forest_scatter (onde
+                        plantar, deixando a trilha livre), bare_tree_mesh, twig_bush_mesh, tapered_branch
+      components/deadwood/ deadwood_meshes (tronco caido, toco, galhos), forest_deadwood (deita os
+                        troncos no chao, com colisao)
+      components/darkness/ forest_darkness: filtro na frente da camera dentro da floresta. Depois de
+                        ~24 m tudo fica preto, com granulado e cor lavada. Por isso o que esta longe
+                        pode ser simples: arvore cheia ate 35 m, so o tronco ate 160 m
+      materials/      forest_floor.gdshader, forest_darkness.gdshader
+    bonfire/        fogueira acesa: pilha de lenha em pe, palha, fardos de feno, chamas, brasas,
+                    fumaca e luz que tremula. Fica no centro da floresta (clareira sem arvores)
+      bonfire.gd      orquestra as pecas e faz a luz tremular
+      components/     bonfire_pile_mesh (lenha e palha), bonfire_materials, fire_particles (chamas,
+                      brasas e fumaca), fire_textures, fire_flicker (forca e balanco da luz)
+      materials/      charred_wood.gdshader (madeira queimada com rachaduras em brasa)
+    grassland/      capim alto com espigas, plantado em volta da camera por todo o mapa
+      grass_field.gd  orquestra: planta e apaga pedacos de 16 m (perto mais denso, ate 55 m) e leva o
+                      carro para o shader (limpa o capim sob ele e deixa o rastro)
+      components/grass/ grass_clump_mesh, grass_ribbon_arrays, grass_scatter, grass_streamer (quais
+                        pedacos e em qual nivel), grass_chunk, grass_clearing
+      components/trail/ grass_trail (mapa do rastro: janela de 320 m que acompanha a camera; apaga aos poucos, 30 s)
+      materials/      grass.gdshader (vento, amassado), grass_material
+  characters/      quem anda pelo mapa
+    player/         corpo do jogador: movimento, pulo, correr, agachar, deslizar
+      components/     mouse_look, head_lean
+    entity/         entidade espectral humanoide, borrada e distorcida (observa, persegue, ataca e some)
+      entity.tscn     cena independente da entidade (instanciada no main.tscn)
+      entity.gd       orquestra cerebro, corpo espectral, efeitos de tela, audio 3D e reacao a tiros
+      materials/      entity_spectral.gdshader (refracao borrada + glitch), entity_screen_fx.gdshader
+      components/     separados por assunto
+        behavior/       entity_state, entity_brain, entity_relocator
+        visual/         entity_body (silhueta humanoide + eco fantasma + brilho sutil dos olhos)
+        effects/        entity_screen_fx (vinheta/estatica), entity_audio (zumbido/chiado 3D procedural)
+  equipment/       o que o jogador carrega
+    weapons/        as quatro armas que o jogador carrega (1911, Boito Pump, carabina .22, rifle de caca)
+      gun.gd          orquestra: le o teclado, junta a pose final e decide tiro, recarga e conferencia
+      components/     separados por assunto
+        arsenal/        stats e catalogo das armas, municao, troca de arma (1-4, roda, Q), teclas
+        pose/           wall_avoid, cover_peek, aim, sway, recoil, sprint, holster (coldre/costas),
+                        sight (mira pelas miras da arma), pose_builder
+        firing/         gatilho (semi e automatico), dispersao, dano por distancia, tiro (raio),
+                        clarao, rastro, estojo ejetado, sons, e gun_firing (o disparo: quando pode atirar,
+                        gatilho seco, interromper recarga ou conferencia para atirar)
+        reload/         recarga de pente e da Boito cartucho por cartucho
+        check/          conferencia da municao (V segurado: pente na mao, tubo ou acao; R com a arma
+                        cheia: camara), furos do pente
+        action/         pecas que se mexem: corredica e cao da 1911, telha da Boito, ferrolho da .22
+                        e do rifle (recuam no tiro e na conferencia e ejetam o estojo)
+        scope/          a lente da luneta do rifle
+      models/         cenas das armas e cartuchos (malhas OBJ, materiais, sons). Os nomes dos nos
+                      ficam em portugues porque o codigo os acha pelo nome (ex.: Visual/Corpo)
+      ui/             shader da mira da luneta
+      effects/        impact (furo de bala, um Decal) e tracer (rastro)
+    flashlight/     a lanterna (tecla F), independente: apagar o no Flashlight do main.tscn tira ela do jogo
+      flashlight.gd   orquestra: sobe de baixo como o saque da pistola, fica na mao esquerda; ao mirar vai
+                      para baixo do cano; na luneta vai para o centro da mira; some com o jogador no carro
+      components/     flashlight_pose (onde fica em cada situacao), flashlight_sway (balanco ao andar e
+                      correr), flashlight_beam_texture (feixe amarelado com bola branca no centro)
+      models/         flashlight_visual (corpo, cabeca e lente)
+  interface/       telas por cima do jogo
+    pause_menu/     menu de pausa (tecla Esc) e configuracoes salvas em user://settings.cfg
+      pause_menu.tscn cena independente do menu de pausa (instanciada no main.tscn)
+      pause_menu.gd   orquestra abertura no Esc, pausa do SceneTree, abas, teleporte e salvamento
+      materials/      pause_backdrop.gdshader (gradiente escuro e desfoque sutil sobre a cena pausada)
+      components/     game_language e game_language_texts (idioma: Portugues ou Ingles, aba Geral),
+                      pause_menu_view, pause_settings_page, pause_settings_row, pause_menu_style,
+                      window_mode_settings, entity_toggle, world_teleporter, pause_settings_store
+  transport/       o que o jogador dirige
+    vehicles/       carro (corpo rigido com suspensao, tracao dianteira)
+      car.gd          orquestra: forcas das rodas, entrar/sair, desvirar
+      components/     separados por assunto
+        driving/        input, engine (motor e cambio de 5 marchas, AUTO ou MANUAL), steering (volante),
+                        tires (atrito do pneu), wheel_command, upright (desvirar com R ou A/D),
+                        seat (entrar/sair)
+        suspension/     suspension (raios e molas das 4 rodas), wheel_ground (o que cada roda ve)
+        visual/         wheels (rodas na altura da mola), tire_fx (junta fumaca e marcas), skid_marks
+                        (marcas de pneu no chao), camera
+        smoke/          tire_slip_smoke (quanta fumaca cada situacao faz), smoke_puff_texture (nuvem
+                        procedural), smoke_emitters, car_smoke (pneus e escapamento, com vento)
+        lighting/       car_lights (tecla L), headlights (dois SpotLight3D, baixo e alto), taillights
+                        (lanternas e luz de freio), beam_mode, light_meshes
+        telemetry/      telemetry, telemetry_context, telemetry_frame, body_contact
+                        (eventos e anomalias)
+      ui/             speedometer (HUD), speed_readout (velocidade), gear_badge (caixa da marcha), rpm_bar (barra de rpm), italic_font
 
 shared/         usado por mais de um contexto
   physics/ray_util.gd   distancia de um raio ate o primeiro obstaculo
   physics/box_edges.gd  cantos e arestas de uma caixa (usado pela telemetria)
   player/player_rig.gd  o que os outros contextos podem saber do jogador (corpo, camera, colisao, se
                         corre, inclinacao da cabeca, lentidao do mouse); o player preenche, quem usa le
+  geometry/tapered_branch.gd  cilindro afinando (galho, tronco, lenha), usado por forest e bonfire
   held_item/held_item_anchor.gd  o item na mao (mira, luneta, boca do cano); a arma publica, a lanterna le
   telemetry/            console_wrap quebra evento longo em linhas curtas (um campo por linha) no output
                         do Godot; grava o que o carro e o jogador fazem (F3 mostra, F2 salva relatorio)
