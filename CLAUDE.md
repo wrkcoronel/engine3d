@@ -70,12 +70,14 @@ Rodar, nesta ordem, e deixar tudo limpo:
    (`--fixed-fps 60` faz a fisica rodar mais rapido que o tempo real; sem ele demora minutos).
 
 ## Organizacao dos testes
-- Uma pasta por contexto, sem subpastas do codigo: o teste de
-  `contexts/transport/vehicles/components/driving/car_grip.gd` fica em `tests/vehicles/test_car_grip.gd`
-  (as subpastas de `components/` tambem nao se repetem nos testes). Codigo de
-  `shared/` testa em `tests/shared/`. O nome e o do arquivo testado com `test_` na frente.
+- Os testes seguem os mesmos grupos de `contexts/` (`scenery`, `characters`, `equipment`,
+  `interface`, `transport`), com uma pasta por contexto e sem subpastas do codigo: o teste de
+  `contexts/transport/vehicles/components/driving/car_grip.gd` fica em
+  `tests/transport/vehicles/test_car_grip.gd` (as subpastas de `components/` nao se repetem nos
+  testes). Codigo de `shared/` testa em `tests/shared/`. O nome e o do arquivo testado com `test_`
+  na frente.
 - Cenarios (o jogo rodando com o carro sendo dirigido por codigo) ficam em `scenarios/` dentro da
-  pasta do contexto, como `tests/vehicles/scenarios/`. Eles nao rodam no `run_tests.gd`, so no
+  pasta do contexto, como `tests/transport/vehicles/scenarios/`. Eles nao rodam no `run_tests.gd`, so no
   `run_scenarios.gd`.
 - Novo cenario do carro: um metodo `test_` usando `CarScenario`, que posiciona o carro, dirige
   pelo `car.input` e mede rodas, trocas de chao e decolagem. Nao escrever script solto para testar.
