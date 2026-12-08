@@ -1,49 +1,47 @@
 shader_type spatial;
 render_mode cull_back;
 
-uniform vec3 soil_color : source_color = vec3(0.07, 0.05, 0.035);
-uniform vec3 dry_leaf_color : source_color = vec3(0.46, 0.36, 0.26);
-uniform vec3 dark_leaf_color : source_color = vec3(0.2, 0.13, 0.08);
-uniform vec3 pale_leaf_color : source_color = vec3(0.58, 0.52, 0.44);
-uniform float leaves_per_meter = 3.5;
+uniform sampler2D litter_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D litter_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D litter_roughness : hint_roughness_gray, filter_linear_mipmap, repeat_enable;
+uniform sampler2D litter_occlusion : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float meters_per_tile = 3.4;
+uniform vec3 litter_tint : source_color = vec3(0.78, 0.66, 0.54);
+uniform vec3 moss_color : source_color = vec3(0.3, 0.33, 0.12);
+uniform float moss_cover : hint_range(0.0, 1.0) = 0.22;
 uniform vec2 half_size = vec2(35.0, 35.0);
 uniform float ragged_edge_width = 10.0;
 uniform vec3 field_soil_color : source_color = vec3(0.05, 0.04, 0.03);
 
 varying vec3 local_position;
 
-vec2 random_offset(vec2 cell) {
-	vec2 mixed = vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)));
-	return fract(sin(mixed) * 43758.5453);
-}
-
 float random_value(vec2 cell) {
 	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-vec3 nearest_leaf(vec2 point) {
+float smooth_noise(vec2 point) {
 	vec2 cell = floor(point);
 	vec2 inside = fract(point);
-	float closest = 8.0;
-	vec2 closest_cell = cell;
-	for (int row = -1; row <= 1; row++) {
-		for (int column = -1; column <= 1; column++) {
-			vec2 neighbor = vec2(float(column), float(row));
-			vec2 leaf_center = neighbor + random_offset(cell + neighbor);
-			float distance_to_leaf = length(leaf_center - inside);
-			if (distance_to_leaf < closest) {
-				closest = distance_to_leaf;
-				closest_cell = cell + neighbor;
-			}
-		}
-	}
-	return vec3(closest, closest_cell);
+	vec2 blend = inside * inside * (3.0 - 2.0 * inside);
+	float bottom = mix(random_value(cell), random_value(cell + vec2(1.0, 0.0)), blend.x);
+	float top = mix(random_value(cell + vec2(0.0, 1.0)), random_value(cell + vec2(1.0, 1.0)), blend.x);
+	return mix(bottom, top, blend.y);
 }
 
-vec3 leaf_color(vec2 leaf_cell) {
-	float pick = random_value(leaf_cell);
-	vec3 color = mix(dark_leaf_color, dry_leaf_color, smoothstep(0.1, 0.6, pick));
-	return mix(color, pale_leaf_color, smoothstep(0.85, 1.0, pick));
+const float TURN_ANGLE = 2.1;
+
+mat2 turn_matrix() {
+	return mat2(vec2(cos(TURN_ANGLE), sin(TURN_ANGLE)), vec2(-sin(TURN_ANGLE), cos(TURN_ANGLE)));
+}
+
+vec2 turned_uv(vec2 uv) {
+	return turn_matrix() * uv * 0.83 + vec2(0.37, 0.61);
+}
+
+vec3 turned_back_normal(vec3 encoded_normal) {
+	vec2 slope = encoded_normal.xy * 2.0 - 1.0;
+	vec2 turned_slope = slope * turn_matrix();
+	return vec3(turned_slope * 0.5 + 0.5, encoded_normal.z);
 }
 
 float edge_amount(vec2 point) {
@@ -55,18 +53,39 @@ float edge_amount(vec2 point) {
 
 void vertex() {
 	local_position = VERTEX;
+	vec3 east = vec3(1.0, 0.0, 0.0);
+	TANGENT = normalize(east - NORMAL * dot(NORMAL, east));
+	BINORMAL = normalize(cross(TANGENT, NORMAL));
 }
 
 void fragment() {
 	vec2 point = local_position.xz;
-	vec3 big_leaves = nearest_leaf(point * leaves_per_meter);
-	vec3 small_leaves = nearest_leaf(point * leaves_per_meter * 2.3 + vec2(17.0, 5.0));
-	vec3 top_color = leaf_color(big_leaves.yz);
-	vec3 under_color = leaf_color(small_leaves.yz) * 0.7;
-	float leaf_edge = smoothstep(0.32, 0.5, big_leaves.x);
-	vec3 litter = mix(top_color, under_color, leaf_edge);
-	float gap = smoothstep(0.45, 0.6, small_leaves.x) * leaf_edge;
-	vec3 forest_color = mix(litter, soil_color, gap);
-	ALBEDO = mix(field_soil_color, forest_color, edge_amount(point));
-	ROUGHNESS = 0.95;
+	vec2 first_uv = point / meters_per_tile;
+	vec2 second_uv = turned_uv(first_uv);
+	float patch_noise = smooth_noise(point * 0.18);
+	float second_amount = smoothstep(0.35, 0.65, patch_noise);
+	vec3 first_color = texture(litter_color, first_uv).rgb;
+	vec3 second_color = texture(litter_color, second_uv).rgb;
+	vec3 first_normal = texture(litter_normal, first_uv).rgb;
+	vec3 second_normal = turned_back_normal(texture(litter_normal, second_uv).rgb);
+	float first_rough = texture(litter_roughness, first_uv).r;
+	float second_rough = texture(litter_roughness, second_uv).r;
+	float first_occlusion = texture(litter_occlusion, first_uv).r;
+	float second_occlusion = texture(litter_occlusion, second_uv).r;
+	float shade = mix(0.8, 1.1, smooth_noise(point * 0.5 + vec2(9.0, 3.0)));
+	vec3 litter = mix(first_color, second_color, second_amount) * litter_tint * shade;
+	float moss_patch = smooth_noise(point * 0.32 + vec2(41.0, 7.0));
+	float moss_detail = smooth_noise(point * 3.1);
+	float moss_start = 1.0 - moss_cover;
+	float moss_amount = smoothstep(moss_start, moss_start + 0.12, moss_patch * 0.8 + moss_detail * 0.2);
+	litter = mix(litter, moss_color * shade, moss_amount * 0.85);
+	float forest_amount = edge_amount(point);
+	ALBEDO = mix(field_soil_color, litter, forest_amount);
+	NORMAL_MAP = mix(first_normal, second_normal, second_amount);
+	NORMAL_MAP_DEPTH = forest_amount;
+	float texture_rough = mix(first_rough, second_rough, second_amount);
+	ROUGHNESS = mix(0.88, 1.0, texture_rough);
+	SPECULAR = 0.15;
+	AO = mix(first_occlusion, second_occlusion, second_amount);
+	AO_LIGHT_AFFECT = 0.4;
 }

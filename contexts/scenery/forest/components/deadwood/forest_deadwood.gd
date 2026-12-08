@@ -91,7 +91,7 @@ func _add_log_collision(log_start: Vector3, log_end: Vector3, log_radius: float)
 
 
 func _add_log_meshes(groups: Array[Array]) -> void:
-	var material := ForestLayers.rotten_wood_material()
+	var material := ForestLayers.birch_log_material()
 	for variant_index: int in groups.size():
 		var transforms := groups[variant_index]
 		if transforms.is_empty():

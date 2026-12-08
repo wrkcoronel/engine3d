@@ -5,8 +5,8 @@ const GROUP := "forests"
 
 @export var area_size := Vector2(120.0, 120.0)
 @export var tree_count := 1300
-@export var sapling_count := 1100
-@export var bush_count := 4200
+@export var sapling_count := 2400
+@export var bush_count := 5600
 @export var stick_count := 2600
 @export var stump_count := 140
 @export var log_count := 110
