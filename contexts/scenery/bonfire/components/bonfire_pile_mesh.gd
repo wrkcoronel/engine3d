@@ -1,20 +1,18 @@
 class_name BonfirePileMesh
 extends RefCounted
 
-const LOG_SIDES := 6
 const STRAW_SIDES := 3
-const TEEPEE_LOGS := 10
-const BASE_LOGS := 6
 const STRAW_STRANDS := 260
+const CAPPED_RADIUS := 0.05
+const COAL_BED_RADIUS := 1.0
+const COAL_BED_HEIGHT := 0.36
 
 
 static func wood(random_seed: int) -> ArrayMesh:
-	var random := RandomNumberGenerator.new()
-	random.seed = random_seed
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_teepee(surface, random)
-	_append_base_ring(surface, random)
+	for stick: BrushwoodStick in BrushwoodLayout.sticks(random_seed):
+		_append_stick(surface, stick)
 	return surface.commit()
 
 
@@ -37,30 +35,27 @@ static func hay_bale() -> ArrayMesh:
 	return mesh
 
 
-static func _append_teepee(surface: SurfaceTool, random: RandomNumberGenerator) -> void:
-	var peak := Vector3(0.0, random.randf_range(1.6, 2.0), 0.0)
-	for log_index: int in TEEPEE_LOGS:
-		var around := TAU * float(log_index) / float(TEEPEE_LOGS)
-		around += random.randf_range(-0.2, 0.2)
-		var foot_distance := random.randf_range(0.8, 1.1)
-		var foot := Vector3(cos(around) * foot_distance, 0.0, sin(around) * foot_distance)
-		var peak_wobble := Vector3(random.randf_range(-0.15, 0.15), 0.0, 0.0)
-		var top := peak + peak_wobble + (peak - foot).normalized() * 0.25
-		var log_radius := random.randf_range(0.06, 0.11)
-		TaperedBranch.append(surface, foot, top, log_radius, log_radius * 0.7, LOG_SIDES)
+static func coal_bed() -> SphereMesh:
+	var mound := SphereMesh.new()
+	mound.radius = COAL_BED_RADIUS
+	mound.height = COAL_BED_HEIGHT
+	mound.is_hemisphere = true
+	mound.radial_segments = 24
+	mound.rings = 6
+	return mound
 
 
-static func _append_base_ring(surface: SurfaceTool, random: RandomNumberGenerator) -> void:
-	for log_index: int in BASE_LOGS:
-		var around := TAU * float(log_index) / float(BASE_LOGS)
-		var center := Vector3(cos(around), 0.0, sin(around)) * 1.1
-		var along := Vector3(-sin(around), 0.0, cos(around))
-		var half_length := random.randf_range(0.5, 0.8)
-		var log_radius := random.randf_range(0.08, 0.13)
-		var lift := Vector3(0.0, log_radius, 0.0)
-		var log_start := center - along * half_length + lift
-		var log_end := center + along * half_length + lift
-		TaperedBranch.append(surface, log_start, log_end, log_radius, log_radius, LOG_SIDES)
+static func _append_stick(surface: SurfaceTool, stick: BrushwoodStick) -> void:
+	var heat_color := Color(stick.heat, 0.0, 0.0)
+	surface.set_color(heat_color)
+	TaperedBranch.append(
+		surface, stick.start, stick.end, stick.start_radius, stick.end_radius, stick.sides
+	)
+	if stick.start_radius < CAPPED_RADIUS:
+		return
+	var along := stick.direction()
+	TaperedBranch.append_cap(surface, stick.start, -along, stick.start_radius, stick.sides)
+	TaperedBranch.append_cap(surface, stick.end, along, stick.end_radius, stick.sides)
 
 
 static func _append_strand(surface: SurfaceTool, random: RandomNumberGenerator) -> void:
