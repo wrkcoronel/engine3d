@@ -2,6 +2,7 @@ class_name ForestFloor
 extends RefCounted
 
 const SHADER_PATH := "res://contexts/scenery/forest/materials/forest_floor.gdshader"
+const LITTER_FOLDER := "res://assets/textures/forest_leaf_litter/"
 
 
 static func build(terrain: ForestTerrain) -> StaticBody3D:
@@ -38,12 +39,21 @@ static func _build_mesh(terrain: ForestTerrain) -> MeshInstance3D:
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADER_PATH) as Shader
 	material.set_shader_parameter("half_size", terrain.area_size * 0.5)
+	_add_litter_textures(material)
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = "LeafLitter"
 	mesh_node.mesh = surface.commit()
 	mesh_node.material_override = material
 	mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mesh_node
+
+
+static func _add_litter_textures(material: ShaderMaterial) -> void:
+	var textures := PbrTextureSet.load_folder(LITTER_FOLDER)
+	material.set_shader_parameter("litter_color", textures.color)
+	material.set_shader_parameter("litter_normal", textures.normal)
+	material.set_shader_parameter("litter_roughness", textures.roughness)
+	material.set_shader_parameter("litter_occlusion", textures.ambient_occlusion)
 
 
 static func _add_quad_indices(surface: SurfaceTool, row_length: int, column: int, row: int) -> void:

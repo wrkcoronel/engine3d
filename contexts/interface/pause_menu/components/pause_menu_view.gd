@@ -10,6 +10,7 @@ signal entity_toggled
 signal teleport_ramp_requested
 signal teleport_motel_requested
 signal teleport_forest_requested
+signal teleport_house_requested
 signal bring_car_requested
 signal teleport_to_car_requested
 
@@ -150,6 +151,7 @@ func _build_settings_page(parent: VBoxContainer) -> void:
 	_settings_page.teleport_ramp_requested.connect(_on_teleport_ramp_pressed)
 	_settings_page.teleport_motel_requested.connect(_on_teleport_motel_pressed)
 	_settings_page.teleport_forest_requested.connect(_on_teleport_forest_pressed)
+	_settings_page.teleport_house_requested.connect(_on_teleport_house_pressed)
 	_settings_page.bring_car_requested.connect(_on_bring_car_pressed)
 	_settings_page.teleport_to_car_requested.connect(_on_teleport_to_car_pressed)
 	_settings_page.description_hovered.connect(_set_description)
@@ -240,6 +242,10 @@ func _on_teleport_motel_pressed() -> void:
 
 func _on_teleport_forest_pressed() -> void:
 	teleport_forest_requested.emit()
+
+
+func _on_teleport_house_pressed() -> void:
+	teleport_house_requested.emit()
 
 
 func _on_bring_car_pressed() -> void:

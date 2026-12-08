@@ -44,6 +44,8 @@ const ENGLISH := {
 	"Teleporta você para o pátio do motel.": "Teleports you to the motel courtyard.",
 	"Floresta": "Forest",
 	"Teleporta você para a trilha da floresta.": "Teleports you to the forest trail.",
+	"Casa": "House",
+	"Teleporta você para a porta da casa.": "Teleports you to the house door.",
 	"Trazer carro": "Bring car",
 	"Teleporta o carro para a sua frente.": "Teleports the car in front of you.",
 	"Ir para o carro": "Go to car",

@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://contexts/interface/pause_menu/pause_menu.tscn" id="8_pause_menu"]
 [ext_resource type="PackedScene" path="res://contexts/scenery/forest/forest.tscn" id="9_forest"]
 [ext_resource type="PackedScene" path="res://contexts/scenery/bonfire/bonfire.tscn" id="10_bonfire"]
+[ext_resource type="PackedScene" path="res://contexts/scenery/house/house.tscn" id="11_house"]
 [ext_resource type="Script" uid="uid://ljlfmiqwgcuf" path="res://shared/performance/performance_overlay.gd" id="99_performance"]
 
 [node name="Main" type="Node3D" unique_id=1879549894]
@@ -26,6 +27,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 165)
 
 [node name="Bonfire" parent="." instance=ExtResource("10_bonfire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 160)
+
+[node name="House" parent="." instance=ExtResource("11_house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119, 0, 186)
 
 [node name="Entity" parent="." unique_id=1325119132 instance=ExtResource("7_entity")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 188)

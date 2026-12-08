@@ -137,11 +137,16 @@ shared/         usado por mais de um contexto
                         do Godot; grava o que o carro e o jogador fazem (F3 mostra, F2 salva relatorio)
                         e imprime os eventos ao vivo na saida do Godot
 
-tests/          testes que rodam sem abrir o jogo, uma pasta por contexto
+tests/          testes que rodam sem abrir o jogo, nos mesmos grupos de contexts/
   run_tests.gd        roda todos os testes rapidos
   run_scenarios.gd    roda so os cenarios (pastas scenarios/), com --fixed-fps 60
   support/            base dos testes (TestCase)
-  vehicles/           testes do carro; scenarios/ dirige o carro nas rampas e confere a telemetria
+  shared/             testes do codigo de shared/
+  scenery/            bonfire, forest, grassland, house, motel, world
+  characters/         entity, player
+  equipment/          flashlight, weapons
+  interface/          pause_menu
+  transport/          vehicles; scenarios/ dirige o carro nas rampas e confere a telemetria
   grassland/          tufos, fitas, pedacos plantados e o rastro
   world/              rampa, predios em ruinas, climas e o ceu
   motel/              layout, materiais, colisoes, quarto aberto e carregamento da cena Ambiente
@@ -208,7 +213,7 @@ jogo.
     `Telemetry.sample` (em `shared/telemetry/`). Sem o no `Telemetry` na cena, nada acontece.
 - **Tirar uma coisa nao quebra o resto.** Cada contexto se acha pelos outros por grupo ou por um
   objeto de `shared/`, nunca por caminho de no (`get_node("../..")`) nem por classe de outro
-  contexto. Os testes de `tests/flashlight/test_flashlight_removal.gd` apagam o carro, a arma e a
+  contexto. Os testes de `tests/equipment/flashlight/test_flashlight_removal.gd` apagam o carro, a arma e a
   lanterna do `main.tscn` um de cada vez e conferem que o jogo continua.
 - **Orquestrador e componente.** O `.gd` principal (`gun.gd`, `car.gd`) decide a ordem e chama cada
   parte. Cada componente faz uma coisa so e **nao le o estado do dono**: recebe tudo por argumento

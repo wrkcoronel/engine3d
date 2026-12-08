@@ -4,6 +4,7 @@ extends RefCounted
 const RAMPS_GROUP := "ramps"
 const MOTELS_GROUP := "motels"
 const FORESTS_GROUP := "forests"
+const HOUSES_GROUP := "houses"
 const VEHICLES_GROUP := "vehicles"
 const RAMP_APPROACH_DISTANCE := 20.0
 const BRING_CAR_DISTANCE := 5.0
@@ -15,6 +16,8 @@ const MOTEL_VEHICLE_OFFSET := Vector3(4.5, 0.2, 7.0)
 const FOREST_PLAYER_OFFSET := Vector3(66.0, 1.0, 36.0)
 const FOREST_VEHICLE_OFFSET := Vector3(78.0, 0.2, 36.0)
 const FOREST_FACING_DEGREES := 90.0
+const HOUSE_PLAYER_OFFSET := Vector3(-2.3, 1.0, 6.4)
+const HOUSE_VEHICLE_OFFSET := Vector3(6.5, 0.2, 7.5)
 
 
 static func ramp_target_transform(ramp_transform: Transform3D, for_vehicle: bool) -> Transform3D:
@@ -46,6 +49,15 @@ static func forest_target_transform(
 	var target_origin := forest_transform.origin + flat_basis * local_offset
 	var facing_into_forest := Basis(Vector3.UP, deg_to_rad(FOREST_FACING_DEGREES))
 	return Transform3D(flat_basis * facing_into_forest, target_origin)
+
+
+static func house_target_transform(house_transform: Transform3D, for_vehicle: bool) -> Transform3D:
+	var flat_basis := _flat_basis(house_transform.basis)
+	var local_offset := HOUSE_PLAYER_OFFSET
+	if for_vehicle:
+		local_offset = HOUSE_VEHICLE_OFFSET
+	var target_origin := house_transform.origin + flat_basis * local_offset
+	return Transform3D(flat_basis, target_origin)
 
 
 static func bring_car_target_transform(player_transform: Transform3D) -> Transform3D:
@@ -94,6 +106,15 @@ static func teleport_to_forest(tree: SceneTree) -> bool:
 		return false
 	var player_target := forest_target_transform(forest.global_transform, false)
 	var vehicle_target := forest_target_transform(forest.global_transform, true)
+	return _apply_teleport(tree, player_target, vehicle_target)
+
+
+static func teleport_to_house(tree: SceneTree) -> bool:
+	var house := _first_node_3d(tree, HOUSES_GROUP)
+	if house == null:
+		return false
+	var player_target := house_target_transform(house.global_transform, false)
+	var vehicle_target := house_target_transform(house.global_transform, true)
 	return _apply_teleport(tree, player_target, vehicle_target)
 
 

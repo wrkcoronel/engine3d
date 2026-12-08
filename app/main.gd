@@ -4,6 +4,7 @@ extends Node3D
 func _ready() -> void:
 	_place_bonfire_in_forest()
 	_cut_pool_hole()
+	_clear_grass_around_house()
 
 
 func _place_bonfire_in_forest() -> void:
@@ -23,6 +24,14 @@ func _cut_pool_hole() -> void:
 	var world_offset := Vector2(motel_env.global_position.x, motel_env.global_position.z)
 	var world_hole := Rect2(local_hole.position + world_offset, local_hole.size)
 	FloorCutout.cut_hole(floor_body, world_hole)
+
+
+func _clear_grass_around_house() -> void:
+	var grass := get_node_or_null("World/Grass") as GrassField
+	var house := get_node_or_null("House") as House
+	if grass == null or house == null:
+		return
+	grass.extra_cleared_areas.append(house.yard_world_rect())
 
 
 func _unhandled_input(event: InputEvent) -> void:
