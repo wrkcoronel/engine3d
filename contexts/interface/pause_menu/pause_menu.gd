@@ -174,6 +174,7 @@ func _connect_view() -> void:
 	_view.teleport_ramp_requested.connect(teleport_to_ramp)
 	_view.teleport_motel_requested.connect(teleport_to_motel)
 	_view.teleport_forest_requested.connect(teleport_to_forest)
+	_view.teleport_house_requested.connect(_teleport_to_house)
 	_view.bring_car_requested.connect(bring_car_to_player)
 	_view.teleport_to_car_requested.connect(teleport_to_car)
 
@@ -207,6 +208,11 @@ func _apply_saved_entity_state() -> void:
 		return
 	if not _store.entity_enabled:
 		EntityToggle.set_enabled(get_tree(), false)
+
+
+func _teleport_to_house() -> void:
+	WorldTeleporter.teleport_to_house(get_tree())
+	close_menu()
 
 
 func _quit_game() -> void:
