@@ -7,6 +7,22 @@ var current_index := 0
 
 
 func _init() -> void:
+	_fill_ammo()
+
+
+static func with_weapons(chosen: Array[WeaponStats]) -> GunArsenal:
+	var arsenal := GunArsenal.new()
+	arsenal.weapons = chosen
+	arsenal._fill_ammo()
+	return arsenal
+
+
+func has_weapon(index: int) -> bool:
+	return index >= 0 and index < weapons.size()
+
+
+func _fill_ammo() -> void:
+	ammo.clear()
 	for stats: WeaponStats in weapons:
 		ammo.append(WeaponAmmo.full(stats.magazine_capacity, stats.starting_reserve))
 

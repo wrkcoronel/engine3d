@@ -1,10 +1,17 @@
+class_name Gun
 extends Node3D
 
+const VISUAL_PATH := "Visual"
 const SCOPE_FOV := 20.0
 const AFTER_RELOAD_COOLDOWN := 0.12
 const AIM_BLOCKED_BY_WALL := 0.3
 const SCOPED_LOOK_SCALE := 0.26
 const AIMED_LOOK_SCALE := 0.6
+
+@export var pistol_only := false
+@export var starts_holstered := false
+@export_range(0.0, 1.5) var hand_inertia := 0.0
+@export var parts_cast_shadow := false
 
 var _arsenal := GunArsenal.new()
 var _input_reader := GunInput.new()
@@ -22,6 +29,7 @@ var _aiming := false
 var _scoped := false
 var _wall_amount := 0.0
 var _rig: PlayerRig
+var _hand_inertia := GunHandInertia.new()
 
 @onready var wall: GunWallAvoid = $WallAvoid
 @onready var cover: GunCoverPeek = $CoverPeek
@@ -37,6 +45,8 @@ var _rig: PlayerRig
 
 func _ready() -> void:
 	_rig = PlayerRig.find_or_create(get_tree(), self)
+	if pistol_only:
+		_keep_only_the_pistol()
 	_action_state.casing_parent = shooter.effects_parent()
 	_switch = GunWeaponSwitch.new(
 		_arsenal, _trigger, _check, _reloader, _flash, _action_state, _actions, sounds
@@ -52,7 +62,39 @@ func _ready() -> void:
 		MagazineRoundsView.prepare(model)
 		_actions[stats.action].prepare(model)
 		_switch.models.append(model)
+		if parts_cast_shadow:
+			_turn_on_part_shadows(model)
 	_switch.equip(0)
+	if starts_holstered:
+		_switch.holster.start_away()
+
+
+func stop_on_death() -> void:
+	_reloader.cancel()
+	_scoped = false
+	_aiming = false
+	scope_overlay.hide()
+	_flash.hide()
+	hide()
+
+
+func shots_fired() -> int:
+	return _firing.shots_fired
+
+
+func _turn_on_part_shadows(model: Node3D) -> void:
+	var visual := model.get_node(VISUAL_PATH)
+	for part: Node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh_part := part as MeshInstance3D
+		mesh_part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _keep_only_the_pistol() -> void:
+	for stats: WeaponStats in WeaponCatalog.all():
+		var model := get_node(stats.model_name) as Node3D
+		model.visible = false
+	var pistol: Array[WeaponStats] = [WeaponCatalog.pistol_1911()]
+	_arsenal = GunArsenal.with_weapons(pistol)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,7 +107,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		GunInput.Command.RELOAD:
 			_request_reload()
 		GunInput.Command.SELECT:
-			_switch.select(_input_reader.selected_index)
+			if _arsenal.has_weapon(_input_reader.selected_index):
+				_switch.select(_input_reader.selected_index)
 		GunInput.Command.NEXT:
 			_switch.cycle(1)
 		GunInput.Command.PREVIOUS:
@@ -102,10 +145,19 @@ func _update_pose_components(delta: float, cam: Camera3D, captured: bool) -> voi
 		cam.fov = SCOPE_FOV
 	sway.update(delta, _rig.body, aim.steady())
 	recoil.update(delta)
+	_update_hand_inertia(delta, cam)
 	_switch.holster.update(delta, stats.long_gun)
 	_switch.hand.model.visible = not _scoped and not _switch.holster.hides_model()
 	scope_overlay.visible = _scoped
 	_update_look_speed()
+
+
+func _update_hand_inertia(delta: float, cam: Camera3D) -> void:
+	var body_velocity := Vector3.ZERO
+	if _rig.body != null:
+		body_velocity = _rig.body.velocity
+	var view := cam.global_basis.orthonormalized()
+	_hand_inertia.update(delta, view, body_velocity, hand_inertia * aim.steady())
 
 
 func _hands_ready() -> bool:
@@ -160,6 +212,7 @@ func _place_model() -> void:
 	pose.add(wall.pos(_wall_amount), wall.rot(_wall_amount))
 	pose.add(sprint.pos(sprint.amount), sprint.rot(sprint.amount))
 	pose.add(sway.pos, sway.rot)
+	pose.add(_hand_inertia.position, _hand_inertia.rotation)
 	pose.add(recoil.pos(steady), recoil.rot(steady))
 	_switch.hand.model.position = pose.position
 	_switch.hand.model.rotation = pose.rotation
