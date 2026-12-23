@@ -5,6 +5,7 @@ const LIFETIME := 1.35
 const PUFF_COUNT := 8
 const QUAD_SIZE := 0.15
 const NIGHT_GLOW := Color(0.14, 0.16, 0.20)
+const SMOKE_LAYER := 16
 const DRIFT_GRAVITY := Vector3(0.08, 0.28, 0.04)
 const CULL_BOX := AABB(Vector3(-6.0, -4.0, -6.0), Vector3(12.0, 10.0, 12.0))
 
@@ -38,7 +39,12 @@ static func create() -> CPUParticles3D:
 	emitter.scale_amount_curve = _growth_curve()
 	emitter.color_ramp = _fade_gradient()
 	emitter.mesh = _build_quad()
+	emitter.layers = SMOKE_LAYER
 	return emitter
+
+
+static func set_glow_strength(strength: float) -> void:
+	_material().emission_energy_multiplier = strength
 
 
 static func _build_quad() -> QuadMesh:
