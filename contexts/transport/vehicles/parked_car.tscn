@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://contexts/transport/vehicles/parked_car.gd" id="1_parked"]
+
+[node name="ParkedCar" type="StaticBody3D"]
+script = ExtResource("1_parked")
