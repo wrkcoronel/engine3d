@@ -2,9 +2,8 @@ class_name PoolWaterVolume
 extends Area3D
 
 const GROUP_NAME := "water_volumes"
-const WATER_SHADER_PATH := "res://contexts/scenery/motel/materials/pool_water.gdshader"
+const WATER_SHADER_PATH := "res://contexts/scenery/water/materials/pool_water.gdshader"
 const SURFACE_SUBDIVISIONS := 28
-const POOL_MARGIN := 1.35
 const BASIN_FLOOR_Y := -1.25
 const WATER_SURFACE_Y := -0.04
 const RIPPLE_SLOT_COUNT := 16
@@ -12,29 +11,13 @@ const UNDERWATER_LIGHT_COLOR := Color(0.32, 0.84, 0.96)
 const UNDERWATER_LIGHT_ENERGY := 1.4
 const UNDERWATER_LIGHT_RANGE := 8.5
 
+@export var basin := Rect2(-2.65, -3.65, 5.3, 7.3)
+
 var _local_bounds := AABB()
 var _material: ShaderMaterial
 var _ripples: Array[Vector4] = []
 var _next_ripple_slot := 0
 var _elapsed := 0.0
-
-
-static func basin_rect() -> Rect2:
-	var min_x := MotelConstants.POOL_MIN_X + POOL_MARGIN
-	var min_z := MotelConstants.POOL_MIN_Z + POOL_MARGIN
-	var width := (MotelConstants.POOL_MAX_X - MotelConstants.POOL_MIN_X) - POOL_MARGIN * 2.0
-	var length := (MotelConstants.POOL_MAX_Z - MotelConstants.POOL_MIN_Z) - POOL_MARGIN * 2.0
-	return Rect2(Vector2(min_x, min_z), Vector2(width, length))
-
-
-static func surface_center() -> Vector3:
-	var rect := basin_rect()
-	var center := rect.get_center()
-	return Vector3(center.x, WATER_SURFACE_Y, center.y)
-
-
-static func surface_size() -> Vector2:
-	return basin_rect().size
 
 
 func setup() -> void:
@@ -45,15 +28,14 @@ func setup() -> void:
 	monitorable = true
 	_ripples.resize(RIPPLE_SLOT_COUNT)
 	_ripples.fill(Vector4.ZERO)
-	var rect := basin_rect()
 	var depth := WATER_SURFACE_Y - BASIN_FLOOR_Y
-	var box_size := Vector3(rect.size.x, depth, rect.size.y)
-	var center_2d := rect.get_center()
+	var box_size := Vector3(basin.size.x, depth, basin.size.y)
+	var center_2d := basin.get_center()
 	var box_center := Vector3(center_2d.x, (BASIN_FLOOR_Y + WATER_SURFACE_Y) * 0.5, center_2d.y)
 	_local_bounds = AABB(box_center - box_size * 0.5, box_size)
 	_add_collision(box_center, box_size)
-	_add_surface_mesh(box_center, rect.size)
-	_add_underwater_lights(rect)
+	_add_surface_mesh(box_center, basin.size)
+	_add_underwater_lights()
 
 
 func _process(delta: float) -> void:
@@ -142,12 +124,12 @@ func _add_surface_mesh(box_center: Vector3, size_2d: Vector2) -> void:
 	add_child(mesh_instance)
 
 
-func _add_underwater_lights(rect: Rect2) -> void:
-	var center_x := rect.get_center().x
+func _add_underwater_lights() -> void:
+	var center_x := basin.get_center().x
 	var light_y := BASIN_FLOOR_Y + 0.55
 	var positions: Array[Vector3] = [
-		Vector3(center_x, light_y, rect.position.y + 2.0),
-		Vector3(center_x, light_y, rect.end.y - 2.0),
+		Vector3(center_x, light_y, basin.position.y + 2.0),
+		Vector3(center_x, light_y, basin.end.y - 2.0),
 	]
 	for light_position: Vector3 in positions:
 		var light := OmniLight3D.new()
