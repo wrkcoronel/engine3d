@@ -2,7 +2,6 @@ class_name GunReloader
 extends RefCounted
 
 const INTERRUPT_RETURN_TIME := 0.1
-const SOUND_LENGTH := 1.5
 
 var reloading := false
 var pose := GunReloadPose.new()
@@ -40,10 +39,9 @@ func start(
 			tween, turn_time, stats.shell_reload_time, shell_count, click, ammo.load_one
 		)
 	else:
-		sounds.reload.pitch_scale = SOUND_LENGTH / stats.reload_time
-		sounds.reload.play()
+		sounds.play_reload(stats.action)
 		MagazineReload.add_steps(tween, pose, _magazine, _magazine_rest, stats.reload_time)
-	tween.tween_callback(_finish.bind(ammo, sounds, on_finished))
+	tween.tween_callback(_finish.bind(ammo, on_finished))
 
 
 func interrupt(tween: Tween) -> void:
@@ -68,10 +66,9 @@ func cancel() -> void:
 	ShellReload.stop(_model)
 
 
-func _finish(ammo: WeaponAmmo, sounds: GunSounds, on_finished: Callable) -> void:
+func _finish(ammo: WeaponAmmo, on_finished: Callable) -> void:
 	ammo.reload_all()
 	reloading = false
-	sounds.reload.stop()
 	on_finished.call()
 
 
