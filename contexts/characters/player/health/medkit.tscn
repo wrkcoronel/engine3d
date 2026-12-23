@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://contexts/characters/player/health/kit_medico.glb" id="Modelo"]
+
+[node name="KitMedico" type="Node3D" groups=["kits_medicos"]]
+
+[node name="Visual" parent="." instance=ExtResource("Modelo")]
