@@ -1,5 +1,6 @@
 shader_type canvas_item;
 
+uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
 uniform float distortion_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
 
@@ -27,5 +28,9 @@ void fragment() {
 
 	float alpha = (vignette * 0.72 + grain * 0.22 + band * 0.28) * intensity;
 	alpha += flash_amount * 0.42;
-	COLOR = vec4(tint, clamp(alpha, 0.0, 0.82));
+	vec2 shake = vec2(hash12(vec2(t, 3.0)), hash12(vec2(7.0, t))) - 0.5;
+	vec2 shift = shake * (flash_amount * 0.026 + distortion_amount * 0.003);
+	shift.x += sin(UV.y * 52.0 + TIME * 13.0) * distortion_amount * 0.002;
+	vec3 scene = texture(scene_color, SCREEN_UV + shift).rgb;
+	COLOR = vec4(mix(scene, tint, clamp(alpha, 0.0, 0.82)), 1.0);
 }

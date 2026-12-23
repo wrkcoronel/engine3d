@@ -1,0 +1,40 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://app/forest_walk/forest_walk.gd" id="1_walk"]
+[ext_resource type="PackedScene" path="res://contexts/scenery/sunlit_forest/sunlit_forest.tscn" id="2_forest"]
+[ext_resource type="PackedScene" path="res://contexts/scenery/sunlit_forest/pitch_dark_atmosphere.tscn" id="3_atmosphere"]
+[ext_resource type="PackedScene" path="res://contexts/characters/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://contexts/equipment/weapons/gun.tscn" id="5_gun"]
+[ext_resource type="PackedScene" path="res://contexts/scenery/campfire/campfire.tscn" id="6_campfire"]
+[ext_resource type="PackedScene" path="res://contexts/equipment/flashlight/flashlight.tscn" id="7_flashlight"]
+[ext_resource type="PackedScene" path="res://contexts/interface/pause_menu/pause_menu.tscn" id="8_pause_menu"]
+[ext_resource type="PackedScene" path="res://contexts/interface/phone_camera/phone_camera.tscn" id="9_phone_camera"]
+
+[node name="ForestWalk" type="Node3D"]
+script = ExtResource("1_walk")
+
+[node name="SunlitForest" parent="." instance=ExtResource("2_forest")]
+night_foliage = true
+
+[node name="Atmosphere" parent="." instance=ExtResource("3_atmosphere")]
+
+[node name="Campfire" parent="." instance=ExtResource("6_campfire")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+
+[node name="Gun" parent="Player/Head/Camera" instance=ExtResource("5_gun")]
+starts_holstered = true
+hand_inertia = 1.0
+parts_cast_shadow = true
+
+[node name="Flashlight" parent="." instance=ExtResource("7_flashlight")]
+beam_strength = 20.0
+beam_style = 1
+mount = 1
+beam_angle_degrees = 27.0
+starts_on = true
+
+[node name="PhoneCamera" parent="." instance=ExtResource("9_phone_camera")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause_menu")]
+has_entity_options = false

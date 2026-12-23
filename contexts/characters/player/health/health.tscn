@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://contexts/characters/player/health/player_health.gd" id="1"]
+[ext_resource type="AudioStream" path="res://contexts/characters/player/health/heartbeat.wav" id="2"]
+[ext_resource type="AudioStream" path="res://contexts/characters/player/health/player_hurt.wav" id="3"]
+[ext_resource type="AudioStream" path="res://contexts/characters/player/health/death.wav" id="4"]
+
+[node name="Health" type="CanvasLayer"]
+layer = 18
+script = ExtResource("1")
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+volume_db = -80.0
+
+[node name="Wound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+volume_db = -12.0
+max_polyphony = 4
+
+[node name="Death" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -7.0
+
+[node name="Injury" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+anchor_top = 0.76
+anchor_bottom = 0.76
+anchor_right = 1.0
+text = "[E] Usar kit médico"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 6
+
+[node name="Black" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.018, 0.005, 0.008, 0)
+
+[node name="Message" type="VBoxContainer" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Message"]
+text = "VOCÊ MORREU"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.93, 0.22, 0.19, 1)
+
+[node name="Cause" type="Label" parent="Message"]
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 21
+
+[node name="Retry" type="Label" parent="Message"]
+text = "Pressione F2 para tentar de novo"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.73, 0.70, 0.69, 1)
+theme_override_font_sizes/font_size = 18

@@ -99,6 +99,13 @@ def res_to_file(project_folder, res_path):
     return Path(project_folder) / res_path.replace("res://", "")
 
 
+SHADER_NAMES = {
+    "shader_parameter/cor": "albedo_color",
+    "shader_parameter/metalico": "metallic",
+    "shader_parameter/rugosidade": "roughness",
+}
+
+
 def read_material(material_file):
     material = {"type": "StandardMaterial3D", "albedo_color": "Color(0.8, 0.8, 0.8, 1)"}
     material["name"] = material_file.stem
@@ -108,5 +115,5 @@ def read_material(material_file):
             material["type"] = ATTRIBUTE_PATTERN.findall(line)[0][1].strip('"')
         if " = " in line:
             key, value = line.split(" = ", 1)
-            material[key] = value
+            material[SHADER_NAMES.get(key, key)] = value
     return material

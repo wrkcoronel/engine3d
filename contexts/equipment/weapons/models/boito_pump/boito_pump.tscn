@@ -81,6 +81,7 @@ mesh = ExtResource("Mesh_soleira")
 material_override = ExtResource("escopeta_borracha")
 
 [node name="VeiosMadeira" type="MeshInstance3D" parent="Visual/Coronha"]
+visible = false
 cast_shadow = 0
 layers = 2
 mesh = ExtResource("Mesh_veios_madeira")

@@ -1,0 +1,54 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://contexts/transport/vehicles/car.tscn" id="1_car"]
+[ext_resource type="PackedScene" path="res://tests/transport/vehicles/track/ramp.tscn" id="2_ramp"]
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+size = Vector3(3000, 1, 3000)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(3000, 1, 3000)
+
+[sub_resource type="BoxMesh" id="building_mesh"]
+size = Vector3(20, 18, 20)
+
+[sub_resource type="BoxShape3D" id="building_shape"]
+size = Vector3(20, 18, 20)
+
+[node name="CarTrack" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 20, 0)
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("floor_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Ramps" type="Node3D" parent="."]
+
+[node name="Ramp1" parent="Ramps" instance=ExtResource("2_ramp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -8.59)
+
+[node name="Ramp5" parent="Ramps" instance=ExtResource("2_ramp")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 0, -120)
+
+[node name="Ramp6" parent="Ramps" instance=ExtResource("2_ramp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -120)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Building1" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 9, -30)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/Building1"]
+mesh = SubResource("building_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building1"]
+shape = SubResource("building_shape")
+
+[node name="Car" parent="." instance=ExtResource("1_car")]

@@ -17,12 +17,14 @@ func test_saves_and_reloads_window_mode_and_entity_state() -> void:
 	var saved := PauseSettingsStore.new()
 	saved.window_mode = WindowModeSettings.Option.WINDOWED
 	saved.entity_enabled = false
+	saved.hunter_selected = true
 	assert_eq(saved.save_to(TEMP_PATH), OK, "salva configuracoes no disco")
 
 	var loaded := PauseSettingsStore.load_from(TEMP_PATH)
 	assert_eq(
 		loaded.window_mode, WindowModeSettings.Option.WINDOWED, "recarrega modo de tela salvo"
 	)
+	assert_true(loaded.hunter_selected, "recarrega o Hunter do Orion")
 	assert_true(not loaded.entity_enabled, "recarrega entidade desativada")
 	_remove_temp_file()
 

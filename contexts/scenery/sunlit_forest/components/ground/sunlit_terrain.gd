@@ -1,0 +1,35 @@
+class_name SunlitTerrain
+extends ForestTerrain
+
+const TRAIL_SHOULDER := 3.5
+const TRAIL_DEPTH := 0.16
+const TRAIL_HALF_WIDTH := 0.9
+const RIM_WIDTH := 30.0
+const RIM_HEIGHT := 9.0
+
+var trail: SunlitTrail
+
+
+func _init(size: Vector2, random_seed: int, forest_trail: SunlitTrail) -> void:
+	super(size, random_seed, 0)
+	trail = forest_trail
+	hill_height = 3.4
+	bump_height = 0.12
+	plateau_height = 2.6
+
+
+func height_at(point: Vector2) -> float:
+	var ground := super(point)
+	var trail_distance := trail.distance_to(point)
+	var trail_share := 1.0 - smoothstep(TRAIL_HALF_WIDTH, TRAIL_SHOULDER, trail_distance)
+	return ground - trail_share * TRAIL_DEPTH + _rim_height(point)
+
+
+func edge_factor(_point: Vector2) -> float:
+	return 1.0
+
+
+func _rim_height(point: Vector2) -> float:
+	var half_size := area_size * 0.5
+	var distance_to_edge := minf(half_size.x - absf(point.x), half_size.y - absf(point.y))
+	return RIM_HEIGHT * (1.0 - smoothstep(0.0, RIM_WIDTH, distance_to_edge))

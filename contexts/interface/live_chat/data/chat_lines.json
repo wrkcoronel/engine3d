@@ -1,0 +1,119 @@
+{
+	"nicks": [
+		"zeca_tv", "mari.sz", "joaovitor07", "cetico_br", "lobinha", "pedrada", "tia_do_cafe",
+		"nat__", "xXsombraXx", "mod_rafa", "gui.lendas", "bruxinha_23", "tonhao", "kaka_fps",
+		"duda.medrosa", "seu_jorge_77", "anon4821", "paulinha.br", "rodrigo_cetico", "vovo_do_chat"
+	],
+	"events": {
+		"inicio": {"hype": 0.15, "cooldown": 0, "count": 4, "lines": [
+			"CHEGUEI", "boa noite live", "hoje tem susto fake?", "essa estrada é onde??",
+			"primeira vez aqui, vim pelo corte", "bora que hoje vai", "que lugar sinistro mano"
+		]},
+		"Estacionamento": {"hype": 0.05, "cooldown": 0, "count": 2, "lines": [
+			"deixaram o farol ligado kkk", "vai acabar a bateria do carro",
+			"o mato tá alto demais", "isso é no meio do nada?"
+		]},
+		"entrou": {"hype": 0.2, "cooldown": 0, "count": 3, "lines": [
+			"entraram KKKK", "eu não entrava nem pago", "porta aberta?? estranho", "agora sim",
+			"cheiro de mofo daqui", "boa sorte, vão precisar"
+		]},
+		"solto": {"hype": 0.0, "cooldown": 0, "count": 1, "lines": [
+			"fake", "isso aí é cenário kkkk", "minha mãe conhece essa estrada, sério",
+			"vai mais pro fundo", "tá muito escuro", "o Léo tá com cara de quem vai puxar uma cordinha",
+			"manda salve", "to assistindo debaixo da coberta", "a Bia é a única que trabalha nesse canal",
+			"que qualidade dessa câmera", "alguém mais ouvindo um zumbido?", "salve do Ceará",
+			"cadê o susto armado de sempre", "mostra o chão aí", "isso fechou quando?"
+		]},
+		"tedio": {"hype": 0.0, "cooldown": 0, "count": 1, "lines": [
+			"anda logo", "travou a live?", "que live parada", "cadê o susto",
+			"vou ver outra live", "zzzz", "esse canal já foi melhor", "o que esse cara tá fazendo?",
+			"travou a câmera?", "acontece alguma coisa hoje?"
+		]},
+		"saindo": {"hype": 0.0, "cooldown": 0, "count": 1, "lines": [
+			"fui, boa noite", "flw, isso tá chato", "volto quando acontecer algo", "dormi aqui",
+			"saí", "vou nessa galera"
+		]},
+		"medo": {"hype": 0.0, "cooldown": 0, "count": 1, "lines": [
+			"to com medo de verdade", "que porra foi essa", "volta volta", "vocês ouviram isso?",
+			"arrepiei inteiro", "não entra aí não", "SAI DAÍ", "gente isso não é fake",
+			"clipa isso", "meu coração", "chamei minha irmã pra ver"
+		]},
+		"parado": {"hype": 0.0, "cooldown": 20, "count": 2, "lines": [
+			"anda logo", "travou a live?", "tá com medo né kkkk", "bora mano, ficou aí parado"
+		]},
+		"correndo": {"hype": 0.08, "cooldown": 18, "count": 2, "lines": [
+			"CORRE CORRE", "correndo de quê??", "a câmera tá me dando enjoo", "viu alguma coisa?"
+		]},
+		"escuro": {"hype": 0.12, "cooldown": 15, "count": 2, "lines": [
+			"LIGA A LANTERNA", "não to vendo NADA", "desligou de propósito certeza", "acende isso pelo amor"
+		]},
+		"bateria": {"hype": 0.05, "cooldown": 40, "count": 2, "lines": [
+			"a bateria mano", "vai acabar a bateria, olha ali", "quem grava sem carregar??"
+		]},
+		"trancado": {"hype": 0.03, "cooldown": 10, "count": 2, "lines": [
+			"tá trancado kkkk", "arromba", "a chave deve tá lá em cima"
+		]},
+		"chave": {"hype": 0.3, "cooldown": 0, "count": 3, "lines": [
+			"ACHOU", "que chave é essa", "não usa isso não", "roteiro bom hein"
+		]},
+		"vulto": {"hype": 0.9, "cooldown": 0, "count": 5, "lines": [
+			"CARALHO VOCÊS VIRAM???", "tinha alguém no fim do corredor", "volta a câmera VOLTA",
+			"clipa isso CLIPA", "é o Léo de lençol", "o Léo tá atrás de você, não é ele"
+		]},
+		"tiro": {"hype": 0.8, "cooldown": 8, "count": 4, "lines": [
+			"TIRO??", "de onde saiu essa arma", "atira de novo", "isso é real??", "vai dar polícia"
+		]},
+		"bicho": {"hype": 1.0, "cooldown": 10, "count": 5, "lines": [
+			"QUE BICHO É ESSE", "CORRE", "não é fantasia não", "eu vi os olhos", "liga pra alguém",
+			"PRINTEI", "isso mexeu sozinho"
+		]},
+		"Recepção": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"bate o sininho kkk", "tem ficha de paciente aí?"
+		]},
+		"Administração": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"procura papel", "deve ter coisa escondida aí"
+		]},
+		"Gerador": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"liga o gerador", "imagina ligar e acender tudo"
+		]},
+		"Triagem": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"triagem de quê", "tem sangue nesse chão?"
+		]},
+		"Enfermaria": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"essas camas...", "uma cama mexeu? juro"
+		]},
+		"Raio-X": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"tira um raio-x do Léo", "isso dá radiação ainda?"
+		]},
+		"Centro cirúrgico": {"hype": 0.15, "cooldown": 0, "count": 2, "lines": [
+			"aí que abriam o povo", "arrepiei"
+		]},
+		"Farmácia": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"pega um remédio aí kkk", "deve ter coisa vencida desde 90"
+		]},
+		"Quarto 1": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"quem dormia aqui?", "olha embaixo da cama"
+		]},
+		"Quarto 2": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"esse é pior que o outro", "a janela tá tampada?"
+		]},
+		"Arquivo": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"lê os prontuários", "documento secreto certeza"
+		]},
+		"Necrotério": {"hype": 0.2, "cooldown": 0, "count": 3, "lines": [
+			"necrotério NÃO", "sai daí agora", "abre uma gaveta, duvido"
+		]},
+		"Corredor": {"hype": 0.05, "cooldown": 0, "count": 2, "lines": [
+			"corredor infinito", "olha pro fundo"
+		]},
+		"Diretoria": {"hype": 0.1, "cooldown": 0, "count": 2, "lines": [
+			"procura nas gavetas", "documento secreto certeza"
+		]},
+		"Maternidade": {"hype": 0.15, "cooldown": 0, "count": 2, "lines": [
+			"ah não, maternidade não", "ouvi um choro ou é meu fone?"
+		]},
+		"Isolamento": {"hype": 0.15, "cooldown": 0, "count": 2, "lines": [
+			"isolamento de quê??", "tampa o nariz aí"
+		]}
+	}
+}

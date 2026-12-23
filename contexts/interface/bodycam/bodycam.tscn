@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://contexts/interface/bodycam/bodycam.gd" id="1_bodycam"]
+
+[node name="Bodycam" type="CanvasLayer"]
+script = ExtResource("1_bodycam")

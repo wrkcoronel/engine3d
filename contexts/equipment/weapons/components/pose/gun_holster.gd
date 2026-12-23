@@ -28,6 +28,11 @@ func update(delta: float, long_gun: bool) -> void:
 	amount = move_toward(amount, target, delta * speed)
 
 
+func start_away() -> void:
+	holstered = true
+	amount = 1.0
+
+
 func is_away() -> bool:
 	return holstered and amount >= 1.0
 

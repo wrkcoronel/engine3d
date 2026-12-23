@@ -1,6 +1,6 @@
 extends TestCase
 
-const GAME_SCENE := "res://app/main.tscn"
+const GAME_SCENE := "res://tests/support/small_game.tscn"
 
 
 func _spawn_game() -> Node3D:

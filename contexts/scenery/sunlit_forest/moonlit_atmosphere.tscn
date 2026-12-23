@@ -1,0 +1,77 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://contexts/scenery/sunlit_forest/materials/photo_vignette.gdshader" id="1_vignette"]
+[ext_resource type="Shader" path="res://contexts/scenery/sunlit_forest/materials/night_sky.gdshader" id="2_sky"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("2_sky")
+shader_parameter/zenith_color = Color(0.05, 0.08, 0.16, 1)
+shader_parameter/horizon_color = Color(0.13, 0.19, 0.3, 1)
+shader_parameter/star_brightness = 2.0
+shader_parameter/disc_radius = 0.022
+shader_parameter/disc_brightness = 5.0
+shader_parameter/disc_halo_brightness = 0.25
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+process_mode = 1
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.45, 0.7, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.15
+tonemap_mode = 4
+tonemap_exposure = 1.3
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.4
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.04
+glow_blend_mode = 1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.011
+volumetric_fog_albedo = Color(0.75, 0.82, 0.95, 1)
+volumetric_fog_anisotropy = 0.55
+volumetric_fog_length = 60.0
+volumetric_fog_ambient_inject = 0.15
+volumetric_fog_sky_affect = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 0.95
+
+[sub_resource type="ShaderMaterial" id="vignette_material"]
+shader = ExtResource("1_vignette")
+
+[node name="MoonlitAtmosphere" type="Node3D"]
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34, 152, 0)
+light_color = Color(0.62, 0.75, 1, 1)
+light_energy = 0.42
+shadow_caster_mask = 1
+light_volumetric_fog_energy = 1.6
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+directional_shadow_split_1 = 0.09
+directional_shadow_split_2 = 0.24
+directional_shadow_split_3 = 0.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 40.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Photo" type="CanvasLayer" parent="."]
+
+[node name="Vignette" type="ColorRect" parent="Photo"]
+material = SubResource("vignette_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

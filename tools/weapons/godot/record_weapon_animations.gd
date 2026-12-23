@@ -1,6 +1,6 @@
 extends SceneTree
 
-const GAME_SCENE := "res://app/main.tscn"
+const GAME_SCENE := "res://tests/support/small_game.tscn"
 const GUN_PATH := "Player/Head/Camera/Gun"
 const OUTPUT_FOLDER := "res://tools/weapons/animations/"
 const WEAPON_FILES: Array[String] = ["pistol_1911", "boito_pump", "carbine_22", "hunting_rifle"]

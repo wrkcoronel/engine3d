@@ -16,15 +16,50 @@
 [ext_resource type="PackedScene" path="res://contexts/equipment/weapons/models/boito_pump/boito_pump.tscn" id="13_boito"]
 [ext_resource type="PackedScene" path="res://contexts/equipment/weapons/models/carbine_22/carbine_22.tscn" id="14_carbine"]
 [ext_resource type="PackedScene" path="res://contexts/equipment/weapons/models/hunting_rifle/hunting_rifle.tscn" id="15_rifle"]
-[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/pistol_1911/sounds/pistol_shot.wav" id="16_pistol_shot"]
-[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/shotgun_shot.wav" id="17_shotgun_shot"]
-[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/carbine_22/sounds/automatic_shot.wav" id="18_carbine_shot"]
-[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/hunting_rifle/sounds/sniper_shot.wav" id="19_rifle_shot"]
-[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/sounds/reload.wav" id="20_reload"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/pistol_1911/sounds/pistol_shot_1.wav" id="16_pistol_shot_1"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/pistol_1911/sounds/pistol_shot_2.wav" id="16_pistol_shot_2"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/pistol_1911/sounds/pistol_shot_3.wav" id="16_pistol_shot_3"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/shotgun_shot_1.wav" id="17_shotgun_shot_1"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/shotgun_shot_2.wav" id="17_shotgun_shot_2"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/shotgun_shot_3.wav" id="17_shotgun_shot_3"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/carbine_22/sounds/automatic_shot_1.wav" id="18_carbine_shot_1"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/carbine_22/sounds/automatic_shot_2.wav" id="18_carbine_shot_2"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/carbine_22/sounds/automatic_shot_3.wav" id="18_carbine_shot_3"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/hunting_rifle/sounds/sniper_shot_1.wav" id="19_rifle_shot_1"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/hunting_rifle/sounds/sniper_shot_2.wav" id="19_rifle_shot_2"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/hunting_rifle/sounds/sniper_shot_3.wav" id="19_rifle_shot_3"]
 [ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/sounds/empty_click.wav" id="21_empty"]
 [ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/sounds/weapon_switch.wav" id="22_switch"]
 [ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/cartucho_entra.wav" id="23_shell_in"]
 [ext_resource type="Shader" path="res://contexts/equipment/weapons/ui/scope_overlay.gdshader" id="24_scope_shader"]
+
+[sub_resource type="AudioStreamRandomizer" id="16_pistol_shot"]
+playback_mode = 0
+streams_count = 3
+stream_0/stream = ExtResource("16_pistol_shot_1")
+stream_1/stream = ExtResource("16_pistol_shot_2")
+stream_2/stream = ExtResource("16_pistol_shot_3")
+
+[sub_resource type="AudioStreamRandomizer" id="17_shotgun_shot"]
+playback_mode = 0
+streams_count = 3
+stream_0/stream = ExtResource("17_shotgun_shot_1")
+stream_1/stream = ExtResource("17_shotgun_shot_2")
+stream_2/stream = ExtResource("17_shotgun_shot_3")
+
+[sub_resource type="AudioStreamRandomizer" id="18_carbine_shot"]
+playback_mode = 0
+streams_count = 3
+stream_0/stream = ExtResource("18_carbine_shot_1")
+stream_1/stream = ExtResource("18_carbine_shot_2")
+stream_2/stream = ExtResource("18_carbine_shot_3")
+
+[sub_resource type="AudioStreamRandomizer" id="19_rifle_shot"]
+playback_mode = 0
+streams_count = 3
+stream_0/stream = ExtResource("19_rifle_shot_1")
+stream_1/stream = ExtResource("19_rifle_shot_2")
+stream_2/stream = ExtResource("19_rifle_shot_3")
 
 [sub_resource type="ShaderMaterial" id="scope_material"]
 shader = ExtResource("24_scope_shader")
@@ -62,7 +97,6 @@ tracer_scene = ExtResource("11_tracer")
 script = ExtResource("10_sounds")
 
 [node name="Reload" type="AudioStreamPlayer" parent="Sounds"]
-stream = ExtResource("20_reload")
 volume_db = -14.0
 max_polyphony = 4
 
@@ -84,7 +118,7 @@ max_polyphony = 4
 [node name="Pistola" parent="." instance=ExtResource("12_pistol")]
 
 [node name="ShotSound" type="AudioStreamPlayer" parent="Pistola"]
-stream = ExtResource("16_pistol_shot")
+stream = SubResource("16_pistol_shot")
 volume_db = -11.0
 max_polyphony = 4
 
@@ -92,7 +126,7 @@ max_polyphony = 4
 visible = false
 
 [node name="ShotSound" type="AudioStreamPlayer" parent="Escopeta"]
-stream = ExtResource("17_shotgun_shot")
+stream = SubResource("17_shotgun_shot")
 volume_db = -9.0
 max_polyphony = 4
 
@@ -100,7 +134,7 @@ max_polyphony = 4
 visible = false
 
 [node name="ShotSound" type="AudioStreamPlayer" parent="Carabina22"]
-stream = ExtResource("18_carbine_shot")
+stream = SubResource("18_carbine_shot")
 volume_db = -14.0
 max_polyphony = 8
 
@@ -108,7 +142,7 @@ max_polyphony = 8
 visible = false
 
 [node name="ShotSound" type="AudioStreamPlayer" parent="RifleCaca"]
-stream = ExtResource("19_rifle_shot")
+stream = SubResource("19_rifle_shot")
 volume_db = -9.0
 max_polyphony = 4
 

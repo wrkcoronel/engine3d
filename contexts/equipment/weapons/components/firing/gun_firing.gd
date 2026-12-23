@@ -6,6 +6,8 @@ const INTERRUPT_SHOT_DELAY := 0.12
 const SPRINT_BLOCKS := 0.5
 const BLOCK_FIRE_ABOVE := 0.5
 
+var shots_fired := 0
+
 var _arsenal: GunArsenal
 var _trigger: GunTrigger
 var _check: AmmoCheck
@@ -83,6 +85,7 @@ func shoot(cam: Camera3D, aiming: bool, wall_amount: float, sprint_amount: float
 		_dry_fire(ammo, aiming)
 		return
 	ammo.consume_round()
+	shots_fired += 1
 	_action_state.hammer_down = false
 	GunSounds.play_shot(_weapon_switch.hand.shot_sound())
 	_trigger.cooldown = stats.fire_interval

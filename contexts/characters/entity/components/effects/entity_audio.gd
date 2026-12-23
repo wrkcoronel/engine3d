@@ -3,6 +3,8 @@ extends AudioStreamPlayer3D
 
 const SAMPLE_RATE := 22050.0
 
+var _growl := AudioStreamPlayer3D.new()
+var _alarm := AudioStreamPlayer.new()
 var _playback: AudioStreamGeneratorPlayback
 var _phase := 0.0
 var _lfo_phase := 0.0
@@ -12,6 +14,13 @@ var _noise_seed := 1337
 
 
 func _ready() -> void:
+	_growl.stream = preload("hunter_growl.wav")
+	_growl.pitch_scale = 0.68
+	_growl.max_distance = 38.0
+	_alarm.stream = preload("hunter_susto.wav")
+	_alarm.volume_db = -5.0
+	add_child(_growl)
+	add_child(_alarm)
 	var generator := AudioStreamGenerator.new()
 	generator.mix_rate = SAMPLE_RATE
 	generator.buffer_length = 0.12
@@ -33,7 +42,15 @@ func trigger_burst(strength: float) -> void:
 	_burst = maxf(_burst, clampf(strength, 0.0, 1.0))
 
 
+func start_chase() -> void:
+	if DisplayServer.get_name() != "headless":
+		_growl.play()
+		_alarm.play()
+
+
 func silence() -> void:
+	_growl.stop()
+	_alarm.stop()
 	_intensity = 0.0
 	_burst = 0.0
 	stop()

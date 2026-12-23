@@ -1,7 +1,6 @@
 extends TestCase
 
 const ENTITY_SCENE := "res://contexts/characters/entity/entity.tscn"
-const MAIN_SCENE := "res://app/main.tscn"
 const TRACER_SCENE := "res://contexts/equipment/weapons/effects/tracer.tscn"
 const IMPACT_SCENE := "res://contexts/equipment/weapons/effects/impact.tscn"
 
@@ -18,15 +17,6 @@ func test_entity_scene_loads_and_reacts_to_weapon_hit() -> void:
 
 	entity.call("take_hit", {"position": Vector3.ZERO}, Vector3.FORWARD, 25.0)
 	assert_eq(entity.current_mode(), EntityState.Mode.VANISHED, "some ao receber tiro")
-
-
-func test_main_includes_the_spectral_entity() -> void:
-	var scene := (load(MAIN_SCENE) as PackedScene).instantiate() as Node3D
-	var grass := scene.get_node("World/Grass") as GrassField
-	grass.chunks_per_frame = 0
-	grass.first_frame_chunks = 0
-	spawn(scene)
-	assert_true(scene.has_node("Entity"), "cena Main inclui a entidade espectral")
 
 
 func test_gun_shooter_shot_hits_entity_and_makes_it_vanish() -> void:

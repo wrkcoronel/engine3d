@@ -14,8 +14,7 @@ func test_english_translation_covers_menu_texts() -> void:
 
 func test_texts_outside_the_menu_have_english() -> void:
 	var english_texts := GameLanguageTexts.ENGLISH
-	assert_true(english_texts.has(MotelBoundary.WARNING_TEXT), "aviso da borda do motel")
-	assert_true(english_texts.has("RECEPCAO"), "placa da recepcao")
+	assert_true(english_texts.has("VOCÊ MORREU"), "tela de morte")
 	assert_true(english_texts.has("ultimos eventos:"), "tela da telemetria")
 
 

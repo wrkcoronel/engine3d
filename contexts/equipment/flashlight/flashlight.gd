@@ -1,6 +1,9 @@
 class_name Flashlight
 extends Node3D
 
+enum BeamStyle { WARM, LED }
+enum Mount { HAND, CHEST }
+
 const VISUAL_SCENE := preload("res://contexts/equipment/flashlight/models/flashlight_visual.tscn")
 const LENS_PATH := "Lens"
 const LENS_OFF_META := "lens_off"
@@ -11,13 +14,29 @@ const BEAM_ANGLE_DEGREES := 26.0
 const ANGLE_ATTENUATION := 1.2
 const DRAW_SPEED := 3.5
 const BEAM_ON_AT := 0.85
+const WARM_COLOR := Color(1.0, 0.95, 0.85)
+const LED_ANGLE_ATTENUATION := 0.05
+const LED_DISTANCE_ATTENUATION := 1.5
+const LAYER_TOO_CLOSE_TO_LIGHT := 16
+
+@export var uses_battery := false
+@export var beam_strength := 1.0
+@export var beam_style := BeamStyle.WARM
+@export var mount := Mount.HAND
+@export var beam_angle_degrees := BEAM_ANGLE_DEGREES
+@export var starts_on := false
 
 var draw_amount := 0.0
+var battery := FlashlightBattery.new()
 
 var _on := false
+var _interference := 0.0
+var _phase := 0.0
 var _holder_active := true
 var _sway := FlashlightSway.new()
+var _chest := ChestMount.new()
 var _beam: SpotLight3D
+var _glow: ChestGlow
 var _visual: Node3D
 var _lens: MeshInstance3D
 var _lens_off_material: Material
@@ -26,15 +45,20 @@ var _anchor: HeldItemAnchor
 
 
 func _ready() -> void:
+	add_to_group("held_flashlights")
 	top_level = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_beam = _create_beam()
 	add_child(_beam)
+	if mount == Mount.CHEST:
+		_glow = ChestGlow.new()
+		add_child(_glow)
 	_visual = VISUAL_SCENE.instantiate() as Node3D
 	add_child(_visual)
 	_lens = _visual.get_node_or_null(LENS_PATH) as MeshInstance3D
 	if _lens != null:
 		_lens_off_material = _lens.get_meta(LENS_OFF_META, null) as Material
-	_apply_state(false)
+	_apply_state(starts_on)
 
 
 func _process(delta: float) -> void:
@@ -48,17 +72,32 @@ func _process(delta: float) -> void:
 		return
 	var aim_amount := 0.0
 	var scoped := false
-	var item_transform := camera.global_transform
-	var muzzle_position := camera.global_position
+	var view := camera.get_global_transform_interpolated()
+	if mount == Mount.CHEST:
+		_update_on_chest(delta, view)
+		return
+	var item_transform := view
+	var muzzle_position := view.origin
 	var sprint_amount := 0.0
 	if _anchor != null and _anchor.has_item:
 		aim_amount = _anchor.aim_amount
 		scoped = _anchor.scoped
-		item_transform = _anchor.item_transform
-		muzzle_position = _anchor.muzzle_position
+		var smoothing_shift := view * camera.global_transform.affine_inverse()
+		item_transform = smoothing_shift * _anchor.item_transform
+		muzzle_position = smoothing_shift * _anchor.muzzle_position
 		sprint_amount = _anchor.sprint_amount
+	_update_battery(delta)
 	_update_motion(delta, sprint_amount)
-	update(delta, aim_amount, scoped, camera.global_transform, item_transform, muzzle_position)
+	update(delta, aim_amount, scoped, view, item_transform, muzzle_position)
+
+
+func _update_on_chest(delta: float, view: Transform3D) -> void:
+	_update_battery(delta)
+	global_transform = _chest.update(delta, view, _ground_speed())
+	_visual.visible = false
+	_beam.visible = _on
+	_glow.visible = _on
+	_glow.set_strength(_beam.light_energy / (LIGHT_ENERGY * beam_strength))
 
 
 func is_on() -> bool:
@@ -126,6 +165,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	handle_key(key)
 
 
+func sense_threat(strength: float) -> void:
+	_interference = maxf(_interference, strength)
+
+
+func _update_battery(delta: float) -> void:
+	_interference = move_toward(_interference, 0.0, delta * 1.8)
+	if not _on:
+		return
+	if uses_battery:
+		battery.drain(delta)
+	_phase += delta * (1.0 + _interference)
+	var noise := sin(_phase * 31.0) + sin(_phase * 17.0) + sin(_phase * 53.0)
+	var energy := LIGHT_ENERGY * beam_strength * (battery.brightness() if uses_battery else 1.0)
+	if _interference > 0.0 and noise < lerpf(-2.2, 1.3, _interference):
+		energy *= lerpf(0.3, 0.03, _interference)
+	_beam.light_energy = energy
+
+
 func _find_neighbors() -> void:
 	if _rig == null:
 		_rig = PlayerRig.find(get_tree())
@@ -134,13 +191,15 @@ func _find_neighbors() -> void:
 
 
 func _update_motion(delta: float, sprint_target: float) -> void:
-	var ground_speed := 0.0
-	var body: CharacterBody3D = null
-	if _rig != null:
-		body = _rig.body
-	if body != null and body.is_on_floor():
-		ground_speed = Vector2(body.velocity.x, body.velocity.z).length()
-	_sway.update(delta, ground_speed, sprint_target)
+	_sway.update(delta, _ground_speed(), sprint_target)
+
+
+func _ground_speed() -> float:
+	if _rig == null or _rig.body == null:
+		return 0.0
+	if not _rig.body.is_on_floor():
+		return 0.0
+	return Vector2(_rig.body.velocity.x, _rig.body.velocity.z).length()
 
 
 func _is_holder_active() -> bool:
@@ -154,6 +213,8 @@ func _is_holder_active() -> bool:
 func _hide_while_holder_is_away() -> void:
 	_visual.visible = false
 	_beam.visible = false
+	if _glow != null:
+		_glow.visible = false
 
 
 func _apply_state(turned_on: bool) -> void:
@@ -170,12 +231,25 @@ func _apply_state(turned_on: bool) -> void:
 
 func _create_beam() -> SpotLight3D:
 	var spot := SpotLight3D.new()
-	spot.light_color = Color(1.0, 0.95, 0.85)
+	spot.light_color = WARM_COLOR
 	spot.light_energy = LIGHT_ENERGY
 	spot.spot_range = LIGHT_RANGE
-	spot.spot_angle = BEAM_ANGLE_DEGREES
+	spot.spot_angle = beam_angle_degrees
 	spot.spot_angle_attenuation = ANGLE_ATTENUATION
-	spot.light_projector = FlashlightBeamTexture.create()
 	spot.shadow_enabled = true
 	spot.visible = false
+	if beam_style == BeamStyle.LED:
+		_make_led(spot)
+	else:
+		spot.light_projector = FlashlightBeamTexture.create()
 	return spot
+
+
+func _make_led(spot: SpotLight3D) -> void:
+	spot.light_color = Color.WHITE
+	spot.light_projector = LedBeamTexture.create()
+	spot.spot_angle_attenuation = LED_ANGLE_ATTENUATION
+	spot.spot_attenuation = LED_DISTANCE_ATTENUATION
+	spot.light_specular = 1.6
+	spot.light_cull_mask = ~LAYER_TOO_CLOSE_TO_LIGHT
+	spot.shadow_caster_mask = ~ChestGlow.HELD_ITEM_LAYER

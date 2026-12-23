@@ -4,16 +4,11 @@ extends HBoxContainer
 signal back_requested
 signal window_mode_stepped(delta: int)
 signal language_stepped(delta: int)
+signal entity_kind_changed
 signal entity_toggled
-signal teleport_ramp_requested
-signal teleport_motel_requested
-signal teleport_forest_requested
-signal teleport_house_requested
-signal bring_car_requested
-signal teleport_to_car_requested
 signal description_hovered(text: String)
 
-enum Tab { VIDEO, WORLD, TELEPORT, GENERAL }
+enum Tab { VIDEO, WORLD, GENERAL }
 
 const SIDE_COLUMN_WIDTH := 220.0
 
@@ -21,13 +16,12 @@ var _current_tab := Tab.VIDEO
 var _general_tab_button: Button
 var _video_tab_button: Button
 var _world_tab_button: Button
-var _teleport_tab_button: Button
 var _general_table: VBoxContainer
 var _video_table: VBoxContainer
 var _world_table: VBoxContainer
-var _teleport_table: VBoxContainer
 var _language_row: PauseSettingsRow
 var _window_mode_row: PauseSettingsRow
+var _kind_row: PauseSettingsRow
 var _entity_row: PauseSettingsRow
 
 
@@ -39,14 +33,19 @@ func _ready() -> void:
 	select_tab(Tab.VIDEO)
 
 
+func hide_entity_tab() -> void:
+	_world_tab_button.hide()
+
+
 func select_tab(tab: Tab) -> void:
+	if tab == Tab.WORLD and not _world_tab_button.visible:
+		return
 	_current_tab = tab
 	if _video_table == null:
 		return
 	_general_table.visible = tab == Tab.GENERAL
 	_video_table.visible = tab == Tab.VIDEO
 	_world_table.visible = tab == Tab.WORLD
-	_teleport_table.visible = tab == Tab.TELEPORT
 	_update_tab_button_colors()
 
 
@@ -68,9 +67,14 @@ func set_selected_language(language: GameLanguage.Language) -> void:
 	_language_row.set_value_text(GameLanguage.OPTION_LABELS[int(language)])
 
 
+func set_hunter(selected: bool) -> void:
+	_kind_row.set_value_text("Hunter (Orion)" if selected else "Vulto")
+
+
 func set_entity_state(available: bool, enabled: bool) -> void:
 	if _entity_row == null:
 		return
+	_kind_row.set_row_disabled(not available)
 	_entity_row.set_row_disabled(not available)
 	if not available:
 		_entity_row.set_value_text("Indisponível")
@@ -91,13 +95,8 @@ func _build_side_column() -> void:
 	_video_tab_button = _make_tab_button("Vídeo", "Configurações de tela e janela.", Tab.VIDEO)
 	left_column.add_child(_video_tab_button)
 
-	_world_tab_button = _make_tab_button("Mundo", "Configurações do mapa e da entidade.", Tab.WORLD)
+	_world_tab_button = _make_tab_button("Mundo", "Configurações da entidade.", Tab.WORLD)
 	left_column.add_child(_world_tab_button)
-
-	_teleport_tab_button = _make_tab_button(
-		"Teleporte", "Atalhos de teleporte pelo mapa e carro.", Tab.TELEPORT
-	)
-	left_column.add_child(_teleport_tab_button)
 
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0.0, 18.0)
@@ -146,40 +145,14 @@ func _build_tables() -> void:
 	_world_table.add_child(_entity_row)
 	_world_table.add_child(PauseMenuStyle.make_divider())
 
-	_teleport_table = _make_table(stack)
-	_add_action_row(
-		_teleport_table,
-		"Rampa",
-		"Teleporta você para a frente da rampa.",
-		_on_teleport_ramp_pressed
+	_kind_row = PauseSettingsRow.new()
+	_kind_row.setup_selector(
+		"Tipo de entidade", "Vulto", "Escolha entre o Vulto e o Hunter do Orion."
 	)
-	_add_action_row(
-		_teleport_table,
-		"Motel",
-		"Teleporta você para o pátio do motel.",
-		_on_teleport_motel_pressed
-	)
-	_add_action_row(
-		_teleport_table,
-		"Floresta",
-		"Teleporta você para a trilha da floresta.",
-		_on_teleport_forest_pressed
-	)
-	_add_action_row(
-		_teleport_table, "Casa", "Teleporta você para a porta da casa.", _on_teleport_house_pressed
-	)
-	_add_action_row(
-		_teleport_table,
-		"Trazer carro",
-		"Teleporta o carro para a sua frente.",
-		_on_bring_car_pressed
-	)
-	_add_action_row(
-		_teleport_table,
-		"Ir para o carro",
-		"Teleporta você para o lado do carro.",
-		_on_teleport_to_car_pressed
-	)
+	_kind_row.stepped.connect(func(_step: int) -> void: entity_kind_changed.emit())
+	_kind_row.hovered.connect(_emit_description)
+	_world_table.add_child(_kind_row)
+	_world_table.add_child(PauseMenuStyle.make_divider())
 
 
 func _make_table(parent: VBoxContainer) -> VBoxContainer:
@@ -204,7 +177,6 @@ func _update_tab_button_colors() -> void:
 	_set_tab_active(_general_tab_button, _current_tab == Tab.GENERAL)
 	_set_tab_active(_video_tab_button, _current_tab == Tab.VIDEO)
 	_set_tab_active(_world_tab_button, _current_tab == Tab.WORLD)
-	_set_tab_active(_teleport_tab_button, _current_tab == Tab.TELEPORT)
 
 
 func _set_tab_active(button: Button, active: bool) -> void:
@@ -212,17 +184,6 @@ func _set_tab_active(button: Button, active: bool) -> void:
 		return
 	var color := PauseMenuStyle.TEXT_BRIGHT if active else PauseMenuStyle.TEXT_MUTED
 	button.add_theme_color_override("font_color", color)
-
-
-func _add_action_row(
-	parent: VBoxContainer, title: String, description: String, handler: Callable
-) -> void:
-	var row := PauseSettingsRow.new()
-	row.setup_action(title, "Ir", description)
-	row.activated.connect(handler)
-	row.hovered.connect(_emit_description)
-	parent.add_child(row)
-	parent.add_child(PauseMenuStyle.make_divider())
 
 
 func _emit_description(text: String) -> void:
@@ -243,27 +204,3 @@ func _on_language_stepped(delta: int) -> void:
 
 func _on_entity_stepped(_delta: int) -> void:
 	entity_toggled.emit()
-
-
-func _on_teleport_ramp_pressed() -> void:
-	teleport_ramp_requested.emit()
-
-
-func _on_teleport_motel_pressed() -> void:
-	teleport_motel_requested.emit()
-
-
-func _on_teleport_forest_pressed() -> void:
-	teleport_forest_requested.emit()
-
-
-func _on_teleport_house_pressed() -> void:
-	teleport_house_requested.emit()
-
-
-func _on_bring_car_pressed() -> void:
-	bring_car_requested.emit()
-
-
-func _on_teleport_to_car_pressed() -> void:
-	teleport_to_car_requested.emit()

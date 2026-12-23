@@ -40,6 +40,7 @@ def export_local_mesh(blender_object, target_file):
         export_materials=False,
         export_uv=True,
         export_normals=True,
+        export_colors=True,
         apply_modifiers=True,
     )
     bpy.data.objects.remove(temporary_object)
@@ -58,4 +59,5 @@ def main():
         print("malha exportada:", target_file)
 
 
-main()
+if __name__ == "__main__":
+    main()
