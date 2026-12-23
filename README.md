@@ -1,35 +1,35 @@
 # Engine
 
-Jogo 3D em primeira pessoa feito no **Godot 4.8** com GDScript. Tem um jogador a pe, quatro armas e um
-carro (Gol GTI) com fisica propria, para andar num trigal com predios em ruinas e rampas.
+Jogo 3D em primeira pessoa feito no **Godot 4.8** com GDScript: uma floresta fotorrealista de noite, com
+fogueira, lanterna no peito e quatro armas.
+
+O projeto tambem guarda contextos prontos que a floresta ainda nao usa: o carro (Gol GTI com fisica propria,
+testado numa pista em `tests/transport/vehicles/track/`), as entidades Vulto e Hunter e o filtro de bodycam.
 
 ## Como jogar
 
-Abra a pasta no Godot 4.8 e rode. A cena principal e `app/main.tscn` (mundo, jogador e carro): um trigal escuro, de noite, com predios em ruinas.
+Abra o projeto no Godot 4.8. A cena principal é `app/forest_walk/forest_walk.tscn`: uma floresta de noite com fogueira, armas e lanterna (F).
 
-| Tecla | A pe | Dirigindo |
-|---|---|---|
-| W A S D | andar | acelerar, frear e direcao (setas tambem) |
-| Mouse | olhar | olhar em volta |
-| Botao esquerdo | atirar | |
-| Botao direito | mirar (o rifle usa a luneta) | |
-| 1 2 3 4 / roda do mouse | pistola 1911, espingarda Boito, carabina .22, rifle de caca | |
-| Q | guardar a arma (maos livres) | |
-| R | recarregar; com a arma cheia, conferir a camara (na 1911, segure) | |
-| V (segurado) | conferir o pente, o tubo ou a acao | |
-| Shift | correr | |
-| Ctrl ou C | agachar | |
-| Espaco | pular | freio de mao |
-| E | entrar no carro (perto dele) | sair do carro |
-| Esc | soltar o mouse | soltar o mouse |
-| F3 | mostrar a telemetria | mostrar a telemetria |
-| F2 | salvar relatorio da telemetria | salvar relatorio da telemetria |
-| F5 | recarregar a cena | |
+| Tecla | O que faz |
+|---|---|
+| W A S D | andar |
+| Mouse | olhar |
+| Botao esquerdo | atirar |
+| Botao direito | mirar (o rifle usa a luneta) |
+| 1 2 3 4 / roda do mouse | pistola 1911, espingarda Boito, carabina .22, rifle de caca |
+| Q | guardar a arma (maos livres) |
+| R | recarregar; com a arma cheia, conferir a camara (na 1911, segure) |
+| V (segurado) | conferir o pente, o tubo ou a acao |
+| Shift | correr |
+| Ctrl ou C | agachar |
+| Espaco | pular |
+| F | acender e apagar a lanterna |
+| Esc | pausar e abrir as configuracoes |
 
 ## Como o codigo e organizado
 
 Cada assunto do jogo mora numa pasta em `contexts/<grupo>/` (`characters/player`,
-`equipment/weapons`, `transport/vehicles`, `scenery/world`). O
+`equipment/weapons`, `transport/vehicles`, `scenery/sunlit_forest`). O
 arquivo `.gd` principal orquestra e as partes ficam em `components/`. O que mais de um contexto
 usa fica em `shared/`. O mapa completo, com o motivo de cada decisao, esta em
 [ARCHITECTURE.md](ARCHITECTURE.md).

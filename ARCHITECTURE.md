@@ -10,71 +10,65 @@ documento explica o resto: onde cada coisa mora e por que.
 
 ```
 app/            monta os contextos em cenas jogaveis
-  main.tscn       mundo + motel + floresta + fogueira + entidade + jogador + carro (F5 recarrega);
-                  o main.gd poe a fogueira na clareira da floresta
+  forest_walk/    CENA PRINCIPAL: floresta de noite com fogueira, jogador com as armas guardadas e lanterna (F)
 
-contexts/       um contexto por assunto, agrupados por tipo
-  scenery/         cenario: o mapa e os lugares
-    world/          mapa: chao de trigal, ceu escuro com estrelas e lua, predios em ruinas,
-                    rampas e o muro
-      props/          building (predio em ruinas montado por codigo), ramp (transicao de 9 graus na base)
-      components/ruin/  ruin_layout (onde ficam paredes, colunas, lajes, ferragem e entulho),
-                        ruin_piece, ruin_mesh_arrays (junta tudo numa malha so por predio)
-      components/sky/   sky_preset(s) (o ceu escuro), sky_applier (aplica na lua, ceu, neblina e chao),
-                        world_sky (aplica ao abrir o mapa)
-      materials/      sky.gdshader (estrelas e lua), ruin_concrete.gdshader (janelas vazadas, fuligem, rachaduras),
-                      field_ground.gdshader (terra perto, palha longe)
-    motel/          prototipo simples de motel americano em L (2 andares, estacionamento, piscina,
-                    recepcao aberta com marquise, letreiro, 4 quartos mobiliados e arvores ao redor)
-      motel_environment.tscn  instancia o no Motel (posicionado no main.tscn)
-      motel.gd        orquestra as pecas, malhas, colisoes, luzes internas/externas e placas
-      components/     separados por assunto
-        building/       motel_structure, motel_walkways, motel_facade, motel_reception, motel_signs
-        interiors/      motel_room_interior, motel_west_room_interior, motel_reception_interior
-        grounds/        motel_lot, motel_road, motel_foliage, motel_boundary, motel_pool (os degraus da
-                        piscina so aparecem; quem segura o jogador e uma rampa invisivel, PoolStepsRamp,
-                        para ele descer e subir sem pular)
-        geometry/       motel_constants, motel_piece, motel_materials, motel_mesh_builder
-    forest/         floresta de noite (120 x 120 m) no fim da estrada, a oeste do motel: chao com
-                    morros e buracos, arvores finas sem folhas, arvores novas, moitas de galhos,
-                    galhos no chao, tocos, troncos caidos e uma trilha (pausa > Teleporte > Floresta)
-      forest.gd       orquestra: monta o chao, planta cada camada em celulas de 16 m e liga o filtro
-      components/ground/ forest_terrain (altura do chao: morros, buracos e borda no nivel do campo),
-                        forest_floor (malha e colisao do chao, um ponto por metro)
-      components/trees/ forest_layers (o que plantar, quanto e ate onde se ve), forest_layer,
-                        forest_cell (planta uma camada na celula, com colisao), forest_scatter (onde
-                        plantar, deixando a trilha livre), bare_tree_mesh, twig_bush_mesh, tapered_branch
-      components/deadwood/ deadwood_meshes (tronco caido, toco, galhos), forest_deadwood (deita os
-                        troncos no chao, com colisao)
-      components/darkness/ forest_darkness: filtro na frente da camera dentro da floresta. Depois de
-                        ~24 m tudo fica preto, com granulado e cor lavada. Por isso o que esta longe
-                        pode ser simples: arvore cheia ate 35 m, so o tronco ate 160 m
-      materials/      forest_floor.gdshader, forest_darkness.gdshader
-    bonfire/        fogueira acesa: pilha de lenha em pe, palha, fardos de feno, chamas, brasas,
-                    fumaca e luz que tremula. Fica no centro da floresta (clareira sem arvores)
-      bonfire.gd      orquestra as pecas e faz a luz tremular
-      components/     bonfire_pile_mesh (lenha e palha), bonfire_materials, fire_particles (chamas,
-                      brasas e fumaca), fire_textures, fire_flicker (forca e balanco da luz)
-      materials/      charred_wood.gdshader (madeira queimada com rachaduras em brasa)
-    grassland/      capim alto com espigas, plantado em volta da camera por todo o mapa
-      grass_field.gd  orquestra: planta e apaga pedacos de 16 m (perto mais denso, ate 55 m) e leva o
-                      carro para o shader (limpa o capim sob ele e deixa o rastro)
-      components/grass/ grass_clump_mesh, grass_ribbon_arrays, grass_scatter, grass_streamer (quais
-                        pedacos e em qual nivel), grass_chunk, grass_clearing
-      components/trail/ grass_trail (mapa do rastro: janela de 320 m que acompanha a camera; apaga aos poucos, 30 s)
-      materials/      grass.gdshader (vento, amassado), grass_material
+contexts/
+  scenery/
+    sunlit_forest/  floresta de dia (180 x 180 m) com sol baixo entre as arvores e uma trilha
+      sunlit_forest.gd        orquestra: chao, arvores, mato e limite do mapa
+      sunlit_atmosphere.tscn  de dia: sol, ceu, nevoa, cores e vinheta
+      moonlit_atmosphere.tscn de noite: lua, estrelas e nevoa azulada
+      pitch_dark_atmosphere.tscn breu total, so a lanterna ilumina (a que o forest_walk usa,
+                              com night_foliage: folhas mais cinzas e brilhantes)
+      components/ground/      sunlit_trail (curva da trilha), forest_terrain (morros e clareira),
+                              sunlit_terrain (soma a trilha e a borda), forest_floor (malha e
+                              colisao, um ponto por metro), sunlit_ground (material do chao)
+      components/planting/    plant_catalog (o que plantar, quanto e ate onde se ve), plant_kind,
+                              plant_scatter e forest_scatter (onde), sun_gaps (tira a arvore que taparia o sol da
+                              trilha), plant_library e plant_materials (malhas e materiais),
+                              tree_planter (3 niveis de detalhe por arvore; a sombra usa a malha
+                              leve), undergrowth_planter (mato em celulas de 7 m),
+                              plant_streamer (so carrega as celulas perto do jogador: cada uma ocupa
+                              no minimo 64 KB na placa de video, entao milhares delas pesam muito)
+      models/, textures/      plantas escaneadas do Poly Haven (CC0), reduzidas pelos scripts de
+                              tools/sunlit_forest/
+    campfire/       fogueira pequena e realista, numa clareira ao lado da trilha da sunlit_forest
+      campfire.gd     orquestra: pedras, bancos de tronco, chao queimado e luz que tremula
+      components/     campfire_flames (folhas de fogo simulado, sempre viradas para a camera),
+                      campfire_wood (lenha e brasas), campfire_particles (fagulhas e fumaca),
+                      campfire_models, burned_ground_texture, fire_flicker (forca e
+                      balanco da luz)
+      materials/      campfire_flame.gdshader, burning_wood.gdshader (madeira queimada e brasa)
+      textures/       fogo e fumaca da Unity Labs Paris, pedras e lenha do Poly Haven (tudo CC0)
+                      a sombra do fogo so usa a camada 2 (troncos simples), para custar pouco
+    water/          agua com ondas e respingos, onde o jogador nada (sem uso na cena atual)
+      pool_water_volume.gd  o volume de agua (basin diz o tamanho); water_splash e water_textures
   characters/      quem anda pelo mapa
     player/         corpo do jogador: movimento, pulo, correr, agachar, deslizar
       components/     mouse_look, head_lean
-    entity/         entidade espectral humanoide, borrada e distorcida (observa, persegue, ataca e some)
-      entity.tscn     cena independente da entidade (instanciada no main.tscn)
+    (transport/vehicles/parked_car: Gol parado, so o modelo, colisao e farois)
+    companion/      Leo e Bia: bonecos arredondados com nome, ainda parados e sem cena que os use
+    entity/         Vulto e Hunter do Orion (observa, persegue, ataca e some)
+      entity.tscn     cena independente da entidade (nenhuma cena do jogo usa hoje)
       entity.gd       orquestra cerebro, corpo espectral, efeitos de tela, audio 3D e reacao a tiros
       materials/      entity_spectral.gdshader (refracao borrada + glitch), entity_screen_fx.gdshader
       components/     separados por assunto
         behavior/       entity_state, entity_brain, entity_relocator
-        visual/         entity_body (silhueta humanoide + eco fantasma + brilho sutil dos olhos)
+        visual/         entity_body seleciona vulto.glb ou hunter_sombra.glb com hunter_animation.gd, que
+                        orquestra as partes em visual/hunter/ (passada, pes, bracos, cabeca,
+                        golpe). O porque de cada valor esta em HUNTER_ANIMATION.md
         effects/        entity_screen_fx (vinheta/estatica), entity_audio (zumbido/chiado 3D procedural)
+  interface/bodycam/  filtro de bodycam (olho-de-peixe, granulado, vinheta, aberracao, reusa o
+                    shared/camera/camcorder_look), HUD so com o que a camera mostra (REC, tempo,
+                    data, bateria)
+  interface/phone_camera/ filtro de filmagem de celular a noite: borra ao virar, lava o escuro
+                    para preto, tira a cor das sombras e estoura o branco de perto
+  interface/live_chat/ chat ao vivo pequeno no canto: as falas ficam em data/chat_lines.json;
+                    live_audience decide quanta gente assiste (coisa bizarra traz gente, ficar
+                    parado ou andando a toa faz o publico ir embora); chat_triggers transforma o
+                    que acontece no jogo em eventos do chat
   equipment/       o que o jogador carrega
+    (a lanterna gasta bateria so quando a cena liga uses_battery; ver flashlight_battery)
     weapons/        as quatro armas que o jogador carrega (1911, Boito Pump, carabina .22, rifle de caca)
       gun.gd          orquestra: le o teclado, junta a pose final e decide tiro, recarga e conferencia
       components/     separados por assunto
@@ -92,22 +86,31 @@ contexts/       um contexto por assunto, agrupados por tipo
         scope/          a lente da luneta do rifle
       models/         cenas das armas e cartuchos (malhas OBJ, materiais, sons). Os nomes dos nos
                       ficam em portugues porque o codigo os acha pelo nome (ex.: Visual/Corpo)
+                      gun_hand_inertia: a mao fica para tras quando o corpo vira, passa do ponto e
+                      assenta (hand_inertia no Gun). Sem mirar, a bala sai para onde o cano aponta
+                      Sons: tiros reais da The Free Firearm Sound Library (Still North Media) e recargas
+                      do OpenGameArt, tudo CC0. Cada arma tem 3 tomadas do tiro, sorteadas. Para refazer:
+                      tools/weapons/blender/build_weapon_sounds.py
       ui/             shader da mira da luneta
       effects/        impact (furo de bala, um Decal) e tracer (rastro)
-    flashlight/     a lanterna (tecla F), independente: apagar o no Flashlight do main.tscn tira ela do jogo
+    flashlight/     a lanterna (tecla F), independente: apagar o no Flashlight da cena tira ela do jogo
       flashlight.gd   orquestra: sobe de baixo como o saque da pistola, fica na mao esquerda; ao mirar vai
                       para baixo do cano; na luneta vai para o centro da mira; some com o jogador no carro
       components/     flashlight_pose (onde fica em cada situacao), flashlight_sway (balanco ao andar e
-                      correr), flashlight_beam_texture (feixe amarelado com bola branca no centro)
+                      correr), flashlight_beam_texture (feixe amarelado com bola branca no centro),
+                      led_beam_texture (circulo branco de borda dura) e chest_mount (lanterna presa no
+                      peito: mount = CHEST, sem modelo na mao), chest_glow (a luz da lanterna
+                      do peito que bate na arma: lente com sombra, rebote do chao e preenchimento)
       models/         flashlight_visual (corpo, cabeca e lente)
   interface/       telas por cima do jogo
     pause_menu/     menu de pausa (tecla Esc) e configuracoes salvas em user://settings.cfg
-      pause_menu.tscn cena independente do menu de pausa (instanciada no main.tscn)
-      pause_menu.gd   orquestra abertura no Esc, pausa do SceneTree, abas, teleporte e salvamento
+      pause_menu.tscn cena independente do menu de pausa; has_entity_options = false esconde
+                      a aba Mundo (na floresta nao ha entidade)
+      pause_menu.gd   orquestra abertura no Esc, pausa do SceneTree, abas e salvamento
       materials/      pause_backdrop.gdshader (gradiente escuro e desfoque sutil sobre a cena pausada)
       components/     game_language e game_language_texts (idioma: Portugues ou Ingles, aba Geral),
                       pause_menu_view, pause_settings_page, pause_settings_row, pause_menu_style,
-                      window_mode_settings, entity_toggle, world_teleporter, pause_settings_store
+                      window_mode_settings, entity_toggle, pause_settings_store
   transport/       o que o jogador dirige
     vehicles/       carro (corpo rigido com suspensao, tracao dianteira)
       car.gd          orquestra: forcas das rodas, entrar/sair, desvirar
@@ -131,7 +134,6 @@ shared/         usado por mais de um contexto
   physics/box_edges.gd  cantos e arestas de uma caixa (usado pela telemetria)
   player/player_rig.gd  o que os outros contextos podem saber do jogador (corpo, camera, colisao, se
                         corre, inclinacao da cabeca, lentidao do mouse); o player preenche, quem usa le
-  geometry/tapered_branch.gd  cilindro afinando (galho, tronco, lenha), usado por forest e bonfire
   held_item/held_item_anchor.gd  o item na mao (mira, luneta, boca do cano); a arma publica, a lanterna le
   telemetry/            console_wrap quebra evento longo em linhas curtas (um campo por linha) no output
                         do Godot; grava o que o carro e o jogador fazem (F3 mostra, F2 salva relatorio)
@@ -140,24 +142,25 @@ shared/         usado por mais de um contexto
 tests/          testes que rodam sem abrir o jogo, nos mesmos grupos de contexts/
   run_tests.gd        roda todos os testes rapidos
   run_scenarios.gd    roda so os cenarios (pastas scenarios/), com --fixed-fps 60
-  support/            base dos testes (TestCase)
+  support/            base dos testes (TestCase) e small_game.tscn (jogador, arma, carro, lanterna,
+                      entidade e menu num chao plano, para testar um contexto com os outros)
   shared/             testes do codigo de shared/
-  scenery/            bonfire, forest, grassland, house, motel, world
+  scenery/            campfire, sunlit_forest, water
   characters/         entity, player
   equipment/          flashlight, weapons
   interface/          pause_menu
-  transport/          vehicles; scenarios/ dirige o carro nas rampas e confere a telemetria
-  grassland/          tufos, fitas, pedacos plantados e o rastro
-  world/              rampa, predios em ruinas, climas e o ceu
-  motel/              layout, materiais, colisoes, quarto aberto e carregamento da cena Ambiente
+  transport/          vehicles; scenarios/ dirige o carro nas rampas e confere a telemetria;
+                      track/ e a pista plana com rampas que so os cenarios usam
   flashlight/         pose, balanco, feixe e remocao da lanterna
-  entity/             cerebro da entidade, reposicionamento, reacao a tiros e cena Ambiente
-  pause_menu/         abertura no Esc, abas de configuracoes, modo de janela, teleporte e salvamento
+  entity/             cerebro da entidade, reposicionamento, reacao a tiros e golpe do Hunter
+  pause_menu/         abertura no Esc, abas de configuracoes, modo de janela e salvamento
   shared/             testes do ray_util, do TelemetryLog, do PlayerRig e do HeldItemAnchor
   player/             testes da telemetria do jogador
   weapons/            municao, dano, gatilho, conferencia, troca e as quatro armas atirando
 
 tools/           ferramentas fora do jogo, uma pasta por assunto (tem .gdignore: o Godot nao enxerga)
+  sunlit_forest/    scripts do Blender que reduzem as plantas do Poly Haven e geram models/ e textures/
+  campfire/         script do Blender que prepara os modelos e texturas da fogueira
   car/              gol_gti.blend e build_gol_gti.py, que monta o carro e exporta o gol_gti.glb
   weapons/
     blends/           <arma>.blend: as quatro armas, peca por peca, com os mesmos nomes dos nos
@@ -185,12 +188,19 @@ caminho de ida e volta:
    jogo, porque vem do proprio codigo.
 3. Depois de editar uma peca no Blender, `export_weapon_meshes.py` grava a malha de volta no OBJ que
    a cena usa (so a malha; posicao e animacao continuam no Godot).
+4. `refine_weapon_meshes.py` arredonda as pecas que vieram em bloco: chanfra as quinas do metal (e
+   pinta na cor do vertice onde o aco aparece gasto), esculpe as coronhas e grava os OBJ e o
+   `.blend`. Peca ja refinada e pulada, entao rodar de novo nao estraga.
+5. `build_weapon_textures.py` gera as texturas de madeira e metal de `models/materials/textures/`.
+   As malhas nao tem UV: os shaders de `models/materials/` projetam a textura pela posicao na peca.
 
 ```powershell
 $blender = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 godot_console --headless --path . --fixed-fps 30 --script res://tools/weapons/godot/record_weapon_animations.gd
 & $blender -b --factory-startup --python tools/weapons/blender/build_weapon_blends.py -- .
 & $blender -b tools/weapons/blends/pistol_1911.blend --python tools/weapons/blender/export_weapon_meshes.py -- .
+& $blender -b tools/weapons/blends/pistol_1911.blend --python tools/weapons/blender/refine_weapon_meshes.py -- .
+& $blender -b --factory-startup --python tools/weapons/blender/build_weapon_textures.py -- .
 ```
 
 As animacoes no Blender sao para ver e estudar. Quem anima no jogo e o codigo de
@@ -208,13 +218,12 @@ jogo.
     dos dois conhece `HeadLean`, `MouseLook` ou os nos do jogador.
   - `weapons` publica o item na mao no `HeldItemAnchor` e `flashlight` le de la. Sem arma, a
     lanterna fica na mao; sem lanterna, a arma nem percebe.
-  - `grassland` acha o carro pelo grupo `vehicles` (sem carro, o capim nao amassa).
   - `vehicles`, `player` e `weapons` mandam eventos e amostras para `Telemetry.record` e
     `Telemetry.sample` (em `shared/telemetry/`). Sem o no `Telemetry` na cena, nada acontece.
 - **Tirar uma coisa nao quebra o resto.** Cada contexto se acha pelos outros por grupo ou por um
   objeto de `shared/`, nunca por caminho de no (`get_node("../..")`) nem por classe de outro
   contexto. Os testes de `tests/equipment/flashlight/test_flashlight_removal.gd` apagam o carro, a arma e a
-  lanterna do `main.tscn` um de cada vez e conferem que o jogo continua.
+  lanterna do `small_game.tscn` um de cada vez e conferem que o jogo continua.
 - **Orquestrador e componente.** O `.gd` principal (`gun.gd`, `car.gd`) decide a ordem e chama cada
   parte. Cada componente faz uma coisa so e **nao le o estado do dono**: recebe tudo por argumento
   tipado em `update(...)`.
