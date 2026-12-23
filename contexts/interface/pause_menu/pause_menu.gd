@@ -3,6 +3,8 @@ extends CanvasLayer
 
 const MENU_LAYER := 20
 
+@export var has_entity_options := true
+
 var _is_open := false
 var _store := PauseSettingsStore.new()
 var _view: PauseMenuView
@@ -16,6 +18,7 @@ func _ready() -> void:
 	GameLanguage.apply(_store.language)
 	_apply_saved_entity_state.call_deferred()
 	_view = PauseMenuView.new()
+	_view.has_entity_options = has_entity_options
 	_view.visible = false
 	add_child(_view)
 	_connect_view()
@@ -139,44 +142,14 @@ func toggle_entity_enabled() -> void:
 	set_entity_enabled(not currently_enabled)
 
 
-func teleport_to_ramp() -> void:
-	WorldTeleporter.teleport_to_ramp(get_tree())
-	close_menu()
-
-
-func teleport_to_motel() -> void:
-	WorldTeleporter.teleport_to_motel(get_tree())
-	close_menu()
-
-
-func teleport_to_forest() -> void:
-	WorldTeleporter.teleport_to_forest(get_tree())
-	close_menu()
-
-
-func bring_car_to_player() -> void:
-	WorldTeleporter.bring_car_to_player(get_tree())
-	close_menu()
-
-
-func teleport_to_car() -> void:
-	WorldTeleporter.teleport_player_to_car(get_tree())
-	close_menu()
-
-
 func _connect_view() -> void:
 	_view.play_requested.connect(close_menu)
 	_view.settings_toggled.connect(toggle_settings)
 	_view.quit_requested.connect(_quit_game)
 	_view.window_mode_stepped.connect(step_window_mode)
 	_view.language_stepped.connect(step_language)
+	_view.entity_kind_changed.connect(_toggle_hunter)
 	_view.entity_toggled.connect(toggle_entity_enabled)
-	_view.teleport_ramp_requested.connect(teleport_to_ramp)
-	_view.teleport_motel_requested.connect(teleport_to_motel)
-	_view.teleport_forest_requested.connect(teleport_to_forest)
-	_view.teleport_house_requested.connect(_teleport_to_house)
-	_view.bring_car_requested.connect(bring_car_to_player)
-	_view.teleport_to_car_requested.connect(teleport_to_car)
 
 
 func _refresh_settings_state() -> void:
@@ -187,6 +160,7 @@ func _refresh_settings_state() -> void:
 	var tree := get_tree()
 	var has_entity := EntityToggle.has_entity(tree)
 	var entity_enabled := EntityToggle.is_enabled(tree)
+	_view.set_hunter(_store.hunter_selected)
 	_view.set_entity_state(has_entity, entity_enabled)
 
 
@@ -206,13 +180,22 @@ func _save_settings() -> void:
 func _apply_saved_entity_state() -> void:
 	if get_tree() == null:
 		return
+	_apply_entity_kind()
 	if not _store.entity_enabled:
 		EntityToggle.set_enabled(get_tree(), false)
 
 
-func _teleport_to_house() -> void:
-	WorldTeleporter.teleport_to_house(get_tree())
-	close_menu()
+func _apply_entity_kind() -> void:
+	for entity: Node in get_tree().get_nodes_in_group(EntityToggle.ENTITIES_GROUP):
+		if entity is SpectralEntity:
+			(entity as SpectralEntity).set_hunter(_store.hunter_selected)
+	_view.set_hunter(_store.hunter_selected)
+
+
+func _toggle_hunter() -> void:
+	_store.hunter_selected = not _store.hunter_selected
+	_apply_entity_kind()
+	_save_settings()
 
 
 func _quit_game() -> void:
