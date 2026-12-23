@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://contexts/interface/live_chat/live_chat.gd" id="1_chat"]
+
+[node name="LiveChat" type="CanvasLayer"]
+script = ExtResource("1_chat")
