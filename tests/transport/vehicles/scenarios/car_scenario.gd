@@ -36,9 +36,11 @@ static func hold_speed(target_speed: float) -> Callable:
 
 func start(test: TestCase, position: Vector3, yaw_degrees: float) -> void:
 	_tree = test.tree
-	var main := (load("res://app/main.tscn") as PackedScene).instantiate()
-	test.spawn(main)
-	car = main.get_node("Car") as Car
+	var track := (
+		(load("res://tests/transport/vehicles/track/car_track.tscn") as PackedScene).instantiate()
+	)
+	test.spawn(track)
+	car = track.get_node("Car") as Car
 	car.input.from_keyboard = false
 	car.parking_brake_engaged = false
 	car.global_position = position
