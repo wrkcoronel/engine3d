@@ -1,6 +1,6 @@
 extends TestCase
 
-const GAME_SCENE := "res://app/main.tscn"
+const GAME_SCENE := "res://tests/support/small_game.tscn"
 const GUN_PATH := "Player/Head/Camera/Gun"
 const GUN_SCENE := "res://contexts/equipment/weapons/gun.tscn"
 const WEAPON_COUNT := 4
@@ -9,6 +9,7 @@ const WEAPON_COUNT := 4
 func _spawn_gun() -> Node3D:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as Node3D
 	spawn(game)
+	(game.get_node("Entity") as SpectralEntity).set_entity_enabled(false)
 	await tree.process_frame
 	await tree.process_frame
 	return game.get_node(GUN_PATH) as Node3D
