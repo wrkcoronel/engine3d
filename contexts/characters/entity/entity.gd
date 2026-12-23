@@ -1,12 +1,23 @@
 class_name SpectralEntity
-extends StaticBody3D
+extends CharacterBody3D
+
+signal struck(amount: int)
+
+const ATTACK_DAMAGE := 38
+const Pursuit := preload("components/behavior/pursuit.gd")
 
 @export var roam_bounds := Rect2(-38.0, -26.0, 80.0, 58.0)
 @export var random_seed := 0
 
+var fear := 0.0
+
+var _pursuit := Pursuit.new()
+var _previous_target := Vector3.ZERO
+var _lead := Vector3.ZERO
 var _brain := EntityBrain.new()
 var _random := RandomNumberGenerator.new()
 var _enabled := true
+var _ground_height: Callable
 var _body: EntityBody
 var _screen_fx: EntityScreenFx
 var _audio: EntityAudio
@@ -30,27 +41,68 @@ func _physics_process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
-
-	var target_pos := camera.global_position
-	var flat_to_target := Vector3(
-		target_pos.x - global_position.x, 0.0, target_pos.z - global_position.z
-	)
-	var distance := flat_to_target.length()
-	var is_looking := _is_camera_looking_at_entity(camera)
-
-	_brain.advance(delta, distance, is_looking, _random)
+	var target := camera.global_position
+	var drift := (target - _previous_target) / maxf(delta, 0.001)
+	_previous_target = target
+	drift.y = 0.0
+	if drift.length() > 24.0:
+		drift = Vector3.ZERO
+	_lead = _lead.lerp(drift, 1.0 - exp(-9.0 * delta))
+	var offset := target - global_position
+	var height := offset.y
+	offset.y = 0.0
+	var distance := offset.length()
+	var clear := _pursuit.unobstructed(self, target)
+	var seen := clear and _is_camera_looking_at_entity(camera)
+	_brain.advance(delta, distance, seen, _random, clear and absf(height - 1.6) <= 1.5)
 	if _brain.wants_relocate:
 		_relocate_around(camera)
+		offset = target - global_position
+		offset.y = 0.0
+		distance = offset.length()
+		rotation.y = atan2(-offset.x, -offset.z)
+	if _brain.triggered_attack_strike and not _pursuit.in_arc(offset, _brain.attack_kind):
+		_brain.triggered_attack_strike = false
+		_brain.triggered_glitch_flash = false
 	if _brain.triggered_glitch_flash:
-		var flash_strength := 0.55
-		if _brain.triggered_attack_strike:
-			flash_strength = 1.0
-		_screen_fx.trigger_flash(flash_strength)
-		_audio.trigger_burst(flash_strength)
+		var strength := 1.0 if _brain.triggered_attack_strike else 0.55
+		_screen_fx.trigger_flash(strength)
+		_audio.trigger_burst(strength)
+		if not _brain.triggered_attack_strike:
+			_audio.start_chase()
+	if _brain.mode != EntityState.Mode.VANISHED:
+		_hit_collision.disabled = false
+		_pursuit.step(self, _brain, offset, _lead, delta)
+		if distance < 40.0 or _ground_height.is_valid():
+			get_tree().call_group("postes", "sentir_presenca", global_position)
+		if global_position.y < -12.0:
+			_brain.disappear(1.0)
+	else:
+		velocity = Vector3.ZERO
+	_update_presentation(delta, distance, seen)
+	if _brain.triggered_attack_strike:
+		struck.emit(ATTACK_DAMAGE)
 
-	_move_toward_target(delta, flat_to_target, distance)
-	_face_target(flat_to_target)
-	_update_presentation(delta, distance, is_looking)
+
+func is_hunter() -> bool:
+	return _body.is_hunter()
+
+
+func finish_strike(delta: float) -> void:
+	_screen_fx.update_effect(delta, 0.0)
+	if _brain.attack_time < 0.0:
+		return
+	_brain.attack_time = minf(_brain.attack_time + delta, EntityBrain.WINDUP + EntityBrain.RECOVERY)
+	_body.update_visual(delta, _brain, 1.0, 0.0)
+
+
+func change_region(bounds: Rect2, height_at: Callable) -> void:
+	roam_bounds = bounds
+	_ground_height = height_at
+	_brain.disappear(1.0)
+	velocity = Vector3.ZERO
+	_body.hide_immediately()
+	_hit_collision.disabled = true
 
 
 func take_hit(_hit: Dictionary, _direction: Vector3, _damage: float) -> void:
@@ -80,6 +132,10 @@ func set_entity_enabled(enabled: bool) -> void:
 		_audio.silence()
 
 
+func set_hunter(enabled: bool) -> void:
+	_body.use_hunter(enabled)
+
+
 func is_entity_enabled() -> bool:
 	return _enabled
 
@@ -96,52 +152,59 @@ func _is_camera_looking_at_entity(camera: Camera3D) -> bool:
 
 
 func _relocate_around(camera: Camera3D) -> void:
-	var forward := -camera.global_basis.z
-	var prefer_behind := _random.randf() < 0.72
-	var spot := EntityRelocator.pick_spot(
-		camera.global_position, forward, prefer_behind, roam_bounds, _random
-	)
-	global_position = spot
-
-
-func _move_toward_target(delta: float, flat_to_target: Vector3, distance: float) -> void:
-	var speed := _brain.move_speed()
-	if speed <= 0.0 or distance < 0.2:
+	var target := camera.global_position
+	var bounds := roam_bounds
+	if not bounds.has_point(Vector2(target.x, target.z)):
+		bounds = Rect2()
+	var space := get_world_3d().direct_space_state
+	var check := PhysicsShapeQueryParameters3D.new()
+	check.shape = _hit_collision.shape
+	check.collision_mask = 1
+	check.exclude = [get_rid()]
+	for attempt: int in range(16):
+		var spot := EntityRelocator.pick_spot(
+			target, -camera.global_basis.z, _brain.behind, bounds, _random
+		)
+		spot.y = float(_ground_height.call(spot)) if _ground_height.is_valid() else 0.0
+		var ray := PhysicsRayQueryParameters3D.create(
+			spot + Vector3.UP * 1.0, spot - Vector3.UP * 2.0, 1, [get_rid()]
+		)
+		var floor_hit := space.intersect_ray(ray)
+		if floor_hit.is_empty():
+			continue
+		var floor_point: Vector3 = floor_hit.position
+		spot.y = floor_point.y + 0.08
+		check.transform = Transform3D(Basis.IDENTITY, spot + _hit_collision.position)
+		if not space.intersect_shape(check, 1).is_empty():
+			continue
+		global_position = spot
+		velocity = Vector3.ZERO
+		_pursuit = Pursuit.new()
+		reset_physics_interpolation()
 		return
-	var direction := flat_to_target / distance
-	global_position += direction * speed * delta
-	global_position.y = 0.0
-
-
-func _face_target(flat_to_target: Vector3) -> void:
-	if flat_to_target.length_squared() < 0.001:
-		return
-	var yaw := atan2(-flat_to_target.x, -flat_to_target.z)
-	rotation.y = yaw
+	_brain.disappear(0.5)
 
 
 func _update_presentation(delta: float, distance: float, is_looking: bool) -> void:
 	var is_present := _brain.mode != EntityState.Mode.VANISHED
-	var is_attacking := _brain.mode == EntityState.Mode.ATTACK
-	var glitch := _brain.glitch_intensity(distance, is_looking)
-
+	var running := _brain.mode == EntityState.Mode.ATTACK
 	_hit_collision.disabled = not is_present
-	_body.update_visual(delta, glitch, is_present, is_attacking)
-
-	var screen_distortion := 0.0
+	_body.update_visual(delta, _brain, distance, Vector2(velocity.x, velocity.z).length())
+	fear = 0.0
+	var distortion := 0.0
 	if is_present:
-		var near_factor := clampf(1.0 - distance / 20.0, 0.0, 1.0)
-		var look_bonus := 0.0
+		fear = clampf((28.0 - distance) / 25.0, 0.0, 1.0) * 0.55
+		distortion = clampf((16.0 - distance) / 13.0, 0.0, 1.0) * 0.45
 		if is_looking:
-			look_bonus = 0.25
-		if is_attacking:
-			look_bonus = 0.55
-		screen_distortion = clampf(near_factor * 0.45 + look_bonus, 0.0, 0.85)
-	_screen_fx.update_effect(delta, screen_distortion)
-
-	var audio_level := 0.0
-	if is_present:
-		audio_level = clampf(1.0 - distance / 26.0, 0.12, 1.0)
-		if is_attacking:
-			audio_level = 1.0
-	_audio.update_sound(delta, audio_level)
+			fear = maxf(fear, 0.8 if distance < 15.0 else 0.5)
+			if distance < 20.0:
+				distortion = maxf(distortion, 0.15)
+		if running:
+			fear = maxf(fear, 0.75)
+	if is_present and distance < 34.0:
+		var flicker := clampf((16.0 - distance) / 12.0, 0.0, 1.0)
+		if is_looking:
+			flicker = maxf(flicker, 0.6)
+		get_tree().call_group("held_flashlights", "sense_threat", flicker)
+	_screen_fx.update_effect(delta, distortion)
+	_audio.update_sound(delta, fear)
