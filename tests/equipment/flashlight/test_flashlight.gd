@@ -114,3 +114,10 @@ func _key_press(keycode: Key) -> InputEventKey:
 	key.keycode = keycode
 	key.pressed = true
 	return key
+
+
+func test_light_stays_out_of_the_physics_interpolation() -> void:
+	var flashlight := Flashlight.new()
+	spawn(flashlight)
+	var beam_is_interpolated := flashlight.beam().is_physics_interpolated()
+	assert_true(not beam_is_interpolated, "a luz segue a camera suavizada, sem tremer")
