@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://contexts/characters/player/arms/materials/arm_sleeve.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://contexts/characters/player/arms/models/textures/sleeve_fabric.jpg" id="2_fabric"]
+
+[sub_resource type="FastNoiseLite" id="stain"]
+noise_type = 1
+frequency = 0.012
+fractal_type = 1
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="stain_texture"]
+width = 256
+height = 256
+seamless = true
+generate_mipmaps = true
+noise = SubResource("stain")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/fabric = ExtResource("2_fabric")
+shader_parameter/stains = SubResource("stain_texture")
