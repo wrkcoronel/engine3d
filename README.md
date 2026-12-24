@@ -1,10 +1,10 @@
 # Engine
 
 Jogo 3D em primeira pessoa feito no **Godot 4.8** com GDScript: uma floresta fotorrealista de noite, com
-fogueira, lanterna no peito e quatro armas.
+fogueira, lanterna no peito, quatro armas, uma criatura que te caca e uma rua com postes no fim da trilha.
 
 O projeto tambem guarda contextos prontos que a floresta ainda nao usa: o carro (Gol GTI com fisica propria,
-testado numa pista em `tests/transport/vehicles/track/`), as entidades Vulto e Hunter e o filtro de bodycam.
+testado numa pista em `tests/transport/vehicles/track/`), a entidade Vulto e o filtro de bodycam.
 
 ## Como jogar
 
@@ -24,6 +24,8 @@ Abra o projeto no Godot 4.8. A cena principal é `app/forest_walk/forest_walk.ts
 | Ctrl ou C | agachar |
 | Espaco | pular |
 | F | acender e apagar a lanterna |
+| E | pegar do chao a arma que caiu |
+| F2 | tentar de novo depois de morrer |
 | Esc | pausar e abrir as configuracoes |
 
 ## Como o codigo e organizado
