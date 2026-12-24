@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://contexts/equipment/weapons/effects/dropped_weapon_glow.gdshader" id="1_glow"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_glow")
+shader_parameter/glow_in_the_dark = Color(0.62, 0.8, 1, 1)
+shader_parameter/glow_under_light = Color(1, 0.56, 0.03, 1)
+shader_parameter/body_strength = 0.036
+shader_parameter/edge_strength = 0.25
+shader_parameter/edge_sharpness = 2.0
+shader_parameter/lit_strength = 0.42
+shader_parameter/weakest_beam = 4.0
+shader_parameter/whole_beam = 6.5
+shader_parameter/pulse_seconds = 2.4
+shader_parameter/weakest_pulse = 0.45
+shader_parameter/whole_within = 3.4
+shader_parameter/gone_beyond = 4.7
