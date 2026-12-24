@@ -178,7 +178,7 @@ func _save_settings() -> void:
 
 
 func _apply_saved_entity_state() -> void:
-	if get_tree() == null:
+	if get_tree() == null or not has_entity_options:
 		return
 	_apply_entity_kind()
 	if not _store.entity_enabled:
