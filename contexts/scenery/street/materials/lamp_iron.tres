@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://contexts/scenery/street/textures/lamp_color.jpg" id="1_color"]
+[ext_resource type="Texture2D" path="res://contexts/scenery/street/textures/lamp_normal.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://contexts/scenery/street/textures/lamp_occlusion_roughness_metallic.jpg" id="3_data"]
+
+[resource]
+albedo_texture = ExtResource("1_color")
+orm_texture = ExtResource("3_data")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")

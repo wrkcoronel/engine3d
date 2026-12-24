@@ -4,7 +4,7 @@ extends RefCounted
 const SHADER_PATH := "res://contexts/scenery/sunlit_forest/materials/sunlit_ground.gdshader"
 const TEXTURE_FOLDER := "res://contexts/scenery/sunlit_forest/textures/"
 const LAYER_NAMES: Array[String] = ["ground_plants", "ground_mossy", "ground_leaves"]
-const TRAIL_FIELD_RESOLUTION := 300
+const TRAIL_FIELD_RESOLUTION := 360
 
 
 static func build(terrain: SunlitTerrain) -> StaticBody3D:

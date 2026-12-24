@@ -8,6 +8,7 @@ const RIM_WIDTH := 30.0
 const RIM_HEIGHT := 9.0
 
 var trail: SunlitTrail
+var road: ForestRoad
 
 
 func _init(size: Vector2, random_seed: int, forest_trail: SunlitTrail) -> void:
@@ -18,11 +19,23 @@ func _init(size: Vector2, random_seed: int, forest_trail: SunlitTrail) -> void:
 	plateau_height = 2.6
 
 
+func add_road(forest_road: ForestRoad) -> void:
+	forest_road.level(_hills_height)
+	road = forest_road
+
+
 func height_at(point: Vector2) -> float:
 	var ground := super(point)
 	var trail_distance := trail.distance_to(point)
 	var trail_share := 1.0 - smoothstep(TRAIL_HALF_WIDTH, TRAIL_SHOULDER, trail_distance)
-	return ground - trail_share * TRAIL_DEPTH + _rim_height(point)
+	var forest_ground := ground - trail_share * TRAIL_DEPTH + _rim_height(point)
+	if road == null:
+		return forest_ground
+	return road.leveled(point, forest_ground)
+
+
+func _hills_height(point: Vector2) -> float:
+	return super.height_at(point)
 
 
 func edge_factor(_point: Vector2) -> float:
