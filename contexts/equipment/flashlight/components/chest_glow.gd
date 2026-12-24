@@ -32,6 +32,7 @@ func _init() -> void:
 	_set_up_fill()
 	for light: OmniLight3D in lights():
 		light.light_cull_mask = HELD_ITEM_LAYER
+		light.light_volumetric_fog_energy = 0.0
 		add_child(light)
 	set_strength(1.0)
 	visible = false
@@ -41,6 +42,12 @@ func set_strength(strength: float) -> void:
 	_lens.light_energy = LENS_ENERGY * strength
 	_bounce.light_energy = BOUNCE_ENERGY * strength
 	_fill.light_energy = FILL_ENERGY * strength
+
+
+func set_tint(tint: Color) -> void:
+	_lens.light_color = tint
+	_bounce.light_color = BOUNCE_COLOR * tint
+	_fill.light_color = FILL_COLOR.lerp(tint, 0.6)
 
 
 func lights() -> Array[OmniLight3D]:
