@@ -1,8 +1,8 @@
 class_name Gun
 extends Node3D
 
-const VISUAL_PATH := "Visual"
 const SCOPE_FOV := 20.0
+const SCOPE_REACHES_EYE_AT := 0.9
 const AFTER_RELOAD_COOLDOWN := 0.12
 const AIM_BLOCKED_BY_WALL := 0.3
 const SCOPED_LOOK_SCALE := 0.26
@@ -30,6 +30,11 @@ var _scoped := false
 var _wall_amount := 0.0
 var _rig: PlayerRig
 var _hand_inertia := GunHandInertia.new()
+var _drop := GunDrop.new()
+var _hands := GunHands.new()
+var _placer := GunModelPlacer.new()
+var _captive_drop := GunCaptiveDrop.new()
+var _tremble := GunFearTremble.new()
 
 @onready var wall: GunWallAvoid = $WallAvoid
 @onready var cover: GunCoverPeek = $CoverPeek
@@ -58,12 +63,12 @@ func _ready() -> void:
 	_firing.bind_effects(recoil, sounds, shooter, self, _start_reload)
 	for stats: WeaponStats in _arsenal.weapons:
 		var model := get_node(stats.model_name) as Node3D
-		model.visible = false
-		MagazineRoundsView.prepare(model)
-		_actions[stats.action].prepare(model)
+		WeaponModelSetup.prepare(model, _actions[stats.action], parts_cast_shadow)
 		_switch.models.append(model)
-		if parts_cast_shadow:
-			_turn_on_part_shadows(model)
+	add_child(_drop)
+	_drop.bind(_rig, _arsenal, _switch, shooter)
+	_hands.bind(_switch, _check, _reloader, _action_state)
+	_placer.bind(_switch, _check, _reloader)
 	_switch.equip(0)
 	if starts_holstered:
 		_switch.holster.start_away()
@@ -71,6 +76,7 @@ func _ready() -> void:
 
 func stop_on_death() -> void:
 	_reloader.cancel()
+	_drop.stop()
 	_scoped = false
 	_aiming = false
 	scope_overlay.hide()
@@ -82,13 +88,6 @@ func shots_fired() -> int:
 	return _firing.shots_fired
 
 
-func _turn_on_part_shadows(model: Node3D) -> void:
-	var visual := model.get_node(VISUAL_PATH)
-	for part: Node in visual.find_children("*", "MeshInstance3D", true, false):
-		var mesh_part := part as MeshInstance3D
-		mesh_part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-
-
 func _keep_only_the_pistol() -> void:
 	for stats: WeaponStats in WeaponCatalog.all():
 		var model := get_node(stats.model_name) as Node3D
@@ -98,7 +97,7 @@ func _keep_only_the_pistol() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not _controls_enabled():
 		return
 	_input_reader.read(event)
 	match _input_reader.command:
@@ -113,21 +112,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			_switch.cycle(1)
 		GunInput.Command.PREVIOUS:
 			_switch.cycle(-1)
+		GunInput.Command.PICK_UP:
+			if _drop.pick_up_nearest():
+				get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
 	_trigger.tick(delta)
 	_switch.finish_pending()
 	var cam := get_viewport().get_camera_3d()
-	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var captured := _controls_enabled()
 	_update_pose_components(delta, cam, captured)
 	_update_ammo_check(delta, captured)
 	_update_action(delta)
 	_flash.update(delta)
+	_captive_drop.update(delta, _rig.captivity.is_active())
+	if _captive_drop.hides_model() and _reloader.reloading:
+		_reloader.cancel()
+	_update_tremble(delta, cam)
 	_place_model()
 	_place_magazine(cam)
 	_publish_held_item()
+	_publish_hands(delta, cam, captured)
 	_firing.update(cam, captured, _aiming, _wall_amount, sprint.amount)
+
+
+func _controls_enabled() -> bool:
+	if _rig.captivity.is_active():
+		return false
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func _update_pose_components(delta: float, cam: Camera3D, captured: bool) -> void:
@@ -139,17 +152,26 @@ func _update_pose_components(delta: float, cam: Camera3D, captured: bool) -> voi
 	_wall_amount = wall.amount * (1.0 - absf(cover.amount)) * (1.0 - sprint.amount)
 	var wall_lets_aim := _wall_amount < AIM_BLOCKED_BY_WALL
 	_aiming = wants_aim and wall_lets_aim and _hands_ready()
-	_scoped = _aiming and stats.has_scope
-	aim.update(delta, cam, _aiming and not _scoped)
+	aim.update(delta, cam, _aiming)
+	_scoped = _aiming and stats.has_scope and aim.amount >= SCOPE_REACHES_EYE_AT
 	if _scoped:
 		cam.fov = SCOPE_FOV
 	sway.update(delta, _rig.body, aim.steady())
 	recoil.update(delta)
 	_update_hand_inertia(delta, cam)
 	_switch.holster.update(delta, stats.long_gun)
-	_switch.hand.model.visible = not _scoped and not _switch.holster.hides_model()
+	var put_away := _switch.holster.hides_model() or _captive_drop.hides_model()
+	_switch.hand.model.visible = not _scoped and not put_away
 	scope_overlay.visible = _scoped
 	_update_look_speed()
+
+
+func _update_tremble(delta: float, cam: Camera3D) -> void:
+	var small_parts := _check.amount
+	if _reloader.reloading:
+		small_parts = 1.0
+	_tremble.update(delta, _rig.fear, aim.amount, small_parts)
+	_tremble.sway_scope(cam, _scoped)
 
 
 func _update_hand_inertia(delta: float, cam: Camera3D) -> void:
@@ -189,33 +211,24 @@ func _update_action(delta: float) -> void:
 	_action_state.inspect_amount = _check.amount
 	_action_state.checking_chamber = _check.checking_chamber
 	_action_state.loaded_rounds = ammo.loaded
+	_action_state.rack_share = _reloader.rack_share()
 	_current_action().update(_switch.hand.model, _action_state)
-	var rounds := ammo.magazine_rounds()
-	MagazineRoundsView.update(_switch.hand.model, rounds, _current_check_marker(), _check.amount)
+	var out_for_check := MagazineRoundsView.is_out_for_check(_current_check_marker(), _check.amount)
+	var magazine_out := out_for_check or _reloader.magazine_is_out()
+	var rounds := _reloader.magazine_rounds(ammo)
+	MagazineRoundsView.update(_switch.hand.model, rounds, magazine_out)
 
 
 func _place_model() -> void:
-	var long_gun := _arsenal.current_stats().long_gun
-	var pose := GunModelPose.new(_switch.hand.rest_position, _switch.hand.rest_rotation)
-	GunPoseBuilder.add_sight(pose, _switch.hand.model, aim.amount)
-	var is_pistol := _arsenal.current_stats().action == WeaponStats.Action.PISTOL_SLIDE
-	var turns_pistol_first := is_pistol and _check.checking_chamber
-	var check_marker := _current_check_marker()
-	var reload_turn := _reloader.pose.turn
-	GunPoseBuilder.add_ammo_check(
-		pose, _switch.hand.model, check_marker, _check.amount, reload_turn, turns_pistol_first
-	)
-	var holster := _switch.holster
-	pose.add(holster.position_offset(long_gun), holster.rotation_offset(long_gun))
-	pose.add(_reloader.pose.offset, _reloader.pose.rotation)
 	var steady := aim.steady()
-	pose.add(wall.pos(_wall_amount), wall.rot(_wall_amount))
-	pose.add(sprint.pos(sprint.amount), sprint.rot(sprint.amount))
-	pose.add(sway.pos, sway.rot)
-	pose.add(_hand_inertia.position, _hand_inertia.rotation)
-	pose.add(recoil.pos(steady), recoil.rot(steady))
-	_switch.hand.model.position = pose.position
-	_switch.hand.model.rotation = pose.rotation
+	_placer.add_move(wall.pos(_wall_amount), wall.rot(_wall_amount))
+	_placer.add_move(sprint.pos(sprint.amount), sprint.rot(sprint.amount))
+	_placer.add_move(sway.pos, sway.rot)
+	_placer.add_move(_hand_inertia.position, _hand_inertia.rotation)
+	_placer.add_move(recoil.pos(steady), recoil.rot(steady))
+	_placer.add_move(_tremble.position, _tremble.rotation)
+	_placer.add_move(_captive_drop.position(), _captive_drop.rotation())
+	_placer.place(aim.amount, _current_check_marker(), _captive_drop.amount)
 
 
 func _publish_held_item() -> void:
@@ -227,8 +240,19 @@ func _publish_held_item() -> void:
 	_held_item.sprint_amount = sprint.amount
 
 
+func _publish_hands(delta: float, cam: Camera3D, captured: bool) -> void:
+	var pressing := captured and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	_hands.update_finger(delta, _firing.shots_fired, pressing, aim.amount)
+	var hidden := _captive_drop.amount
+	if _scoped:
+		hidden = 1.0
+	_hands.publish(_held_item, cam, _current_check_marker(), hidden, delta)
+	_tremble.shiver(_held_item.hands)
+
+
 func _place_magazine(cam: Camera3D) -> void:
 	if _reloader.reloading:
+		_reloader.place_parts(cam)
 		return
 	var hand := _switch.hand
 	var check_marker := _current_check_marker()
@@ -260,10 +284,9 @@ func _request_reload() -> void:
 func _start_reload() -> void:
 	_flash.hide()
 	recoil.reset()
-	var cam := get_viewport().get_camera_3d()
 	var stats := _arsenal.current_stats()
 	var ammo := _arsenal.current_ammo()
-	_reloader.start(create_tween(), stats, ammo, cam, sounds, _on_reload_finished)
+	_reloader.start(create_tween(), stats, ammo, sounds, _on_reload_finished)
 
 
 func _on_reload_finished() -> void:

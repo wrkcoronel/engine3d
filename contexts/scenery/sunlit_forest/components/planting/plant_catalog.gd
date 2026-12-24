@@ -54,7 +54,7 @@ static func _bushes() -> Array[PlantKind]:
 		["bush_a_mid", "bush_b_mid", "bush_c_mid", "bush_d_mid"]
 	)
 	bushes.with_amount(3000, 1.2).with_trail_band(1.8, INF).with_scale(0.7, 1.7)
-	bushes.with_view(9.0, 50.0).with_patchiness(0.35)
+	bushes.with_view(9.0, 50.0).with_patchiness(0.35).as_hiding_place()
 	return [bushes]
 
 
@@ -65,13 +65,16 @@ static func _low_plants() -> Array[PlantKind]:
 	leafy.with_amount(5200, 0.7).with_trail_band(1.35, INF).with_scale(0.65, 1.2)
 	leafy.with_view(7.0, 36.0).with_patchiness(0.45).as_ground_cover()
 	leafy.casts_shadow = true
+	leafy.as_hiding_place()
 	var nettle := PlantKind.new("nettle", ["nettle_near"], ["nettle_mid"])
 	nettle.with_amount(1500, 0.8).with_trail_band(1.4, INF).with_scale(0.6, 1.1)
 	nettle.with_view(6.0, 28.0).with_patchiness(0.55).as_ground_cover()
+	nettle.as_hiding_place()
 	var fern := PlantKind.new("fern", ["fern_b_near", "fern_c_near"], ["fern_a_mid", "fern_d_mid"])
 	fern.with_amount(3600, 0.8).with_trail_band(1.3, INF).with_scale(0.9, 1.9)
 	fern.with_view(12.0, 45.0).with_patchiness(0.4).as_ground_cover()
 	fern.casts_shadow = true
+	fern.as_hiding_place()
 	return [leafy, nettle, fern]
 
 

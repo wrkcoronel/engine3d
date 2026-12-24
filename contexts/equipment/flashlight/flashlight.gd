@@ -1,7 +1,7 @@
 class_name Flashlight
 extends Node3D
 
-enum BeamStyle { WARM, LED }
+enum BeamStyle { WARM, LED, CHEAP }
 enum Mount { HAND, CHEST }
 
 const VISUAL_SCENE := preload("res://contexts/equipment/flashlight/models/flashlight_visual.tscn")
@@ -18,6 +18,9 @@ const WARM_COLOR := Color(1.0, 0.95, 0.85)
 const LED_ANGLE_ATTENUATION := 0.05
 const LED_DISTANCE_ATTENUATION := 1.5
 const LAYER_TOO_CLOSE_TO_LIGHT := 16
+const BEAM_IN_THE_AIR := 0.1
+const CHEAP_FLUTTER := 0.025
+const CHEAP_DISTANCE_ATTENUATION := 0.8
 
 @export var uses_battery := false
 @export var beam_strength := 1.0
@@ -31,12 +34,15 @@ var battery := FlashlightBattery.new()
 
 var _on := false
 var _interference := 0.0
+var _flicker := FlashlightFlicker.new()
+var _glare_guard := BeamGlareGuard.new()
 var _phase := 0.0
 var _holder_active := true
 var _sway := FlashlightSway.new()
 var _chest := ChestMount.new()
 var _beam: SpotLight3D
 var _glow: ChestGlow
+var _spill: BeamSpill
 var _visual: Node3D
 var _lens: MeshInstance3D
 var _lens_off_material: Material
@@ -53,6 +59,12 @@ func _ready() -> void:
 	if mount == Mount.CHEST:
 		_glow = ChestGlow.new()
 		add_child(_glow)
+		_spill = BeamSpill.new()
+		_spill.light_cull_mask = ~(LAYER_TOO_CLOSE_TO_LIGHT | ChestGlow.HELD_ITEM_LAYER)
+		add_child(_spill)
+		if beam_style == BeamStyle.CHEAP:
+			_glow.set_tint(CheapBeamTexture.LIGHT_COLOR)
+			_spill.light_color = CheapBeamTexture.LIGHT_COLOR
 	_visual = VISUAL_SCENE.instantiate() as Node3D
 	add_child(_visual)
 	_lens = _visual.get_node_or_null(LENS_PATH) as MeshInstance3D
@@ -94,10 +106,22 @@ func _process(delta: float) -> void:
 func _update_on_chest(delta: float, view: Transform3D) -> void:
 	_update_battery(delta)
 	global_transform = _chest.update(delta, view, _ground_speed())
+	_soften_glare(delta)
 	_visual.visible = false
 	_beam.visible = _on
 	_glow.visible = _on
-	_glow.set_strength(_beam.light_energy / (LIGHT_ENERGY * beam_strength))
+	_spill.visible = _on
+	var strength := _beam.light_energy / (LIGHT_ENERGY * beam_strength)
+	_glow.set_strength(strength)
+	_spill.set_strength(strength)
+
+
+func _soften_glare(delta: float) -> void:
+	var holder: CharacterBody3D = null
+	if _rig != null:
+		holder = _rig.body
+	var distance := BeamGlareGuard.distance_ahead(self, holder)
+	_beam.light_energy *= _glare_guard.share_after(delta, distance)
 
 
 func is_on() -> bool:
@@ -175,12 +199,12 @@ func _update_battery(delta: float) -> void:
 		return
 	if uses_battery:
 		battery.drain(delta)
-	_phase += delta * (1.0 + _interference)
+	_phase += delta
 	var noise := sin(_phase * 31.0) + sin(_phase * 17.0) + sin(_phase * 53.0)
 	var energy := LIGHT_ENERGY * beam_strength * (battery.brightness() if uses_battery else 1.0)
-	if _interference > 0.0 and noise < lerpf(-2.2, 1.3, _interference):
-		energy *= lerpf(0.3, 0.03, _interference)
-	_beam.light_energy = energy
+	if beam_style == BeamStyle.CHEAP:
+		energy *= 1.0 + noise * CHEAP_FLUTTER
+	_beam.light_energy = energy * _flicker.brightness_after(delta, _interference)
 
 
 func _find_neighbors() -> void:
@@ -215,6 +239,7 @@ func _hide_while_holder_is_away() -> void:
 	_beam.visible = false
 	if _glow != null:
 		_glow.visible = false
+		_spill.visible = false
 
 
 func _apply_state(turned_on: bool) -> void:
@@ -238,18 +263,33 @@ func _create_beam() -> SpotLight3D:
 	spot.spot_angle_attenuation = ANGLE_ATTENUATION
 	spot.shadow_enabled = true
 	spot.visible = false
-	if beam_style == BeamStyle.LED:
-		_make_led(spot)
-	else:
-		spot.light_projector = FlashlightBeamTexture.create()
+	match beam_style:
+		BeamStyle.LED:
+			_make_led(spot)
+		BeamStyle.CHEAP:
+			_make_cheap(spot)
+		_:
+			spot.light_projector = FlashlightBeamTexture.create()
 	return spot
 
 
+func _make_cheap(spot: SpotLight3D) -> void:
+	_make_sharp_beam(spot)
+	spot.light_color = CheapBeamTexture.LIGHT_COLOR
+	spot.light_projector = CheapBeamTexture.create()
+	spot.spot_attenuation = CHEAP_DISTANCE_ATTENUATION
+
+
 func _make_led(spot: SpotLight3D) -> void:
+	_make_sharp_beam(spot)
 	spot.light_color = Color.WHITE
 	spot.light_projector = LedBeamTexture.create()
+
+
+func _make_sharp_beam(spot: SpotLight3D) -> void:
 	spot.spot_angle_attenuation = LED_ANGLE_ATTENUATION
 	spot.spot_attenuation = LED_DISTANCE_ATTENUATION
 	spot.light_specular = 1.6
+	spot.light_volumetric_fog_energy = BEAM_IN_THE_AIR
 	spot.light_cull_mask = ~LAYER_TOO_CLOSE_TO_LIGHT
 	spot.shadow_caster_mask = ~ChestGlow.HELD_ITEM_LAYER

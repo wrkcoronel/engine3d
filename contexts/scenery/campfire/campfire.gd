@@ -36,6 +36,7 @@ func _ready() -> void:
 	particles.name = "Particles"
 	add_child(particles)
 	particles.build()
+	add_child(CampfireSound.new())
 	_add_light()
 
 

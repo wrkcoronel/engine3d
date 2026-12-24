@@ -22,6 +22,14 @@ func distance_to(point: Vector2) -> float:
 	return point.distance_to(closest)
 
 
+func distance_along_at(point: Vector2) -> float:
+	return _curve.get_closest_offset(point)
+
+
+func curve() -> Curve2D:
+	return _curve
+
+
 func length() -> float:
 	return _curve.get_baked_length()
 

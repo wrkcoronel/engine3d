@@ -28,6 +28,7 @@ func _build_sparks() -> GPUParticles3D:
 	motion.color_ramp = _fade_ramp([Color(1, 1, 1, 1), Color(1, 0.5, 0.3, 1), Color(1, 0.2, 0, 0)])
 	var material := _particle_material()
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.disable_fog = true
 	material.albedo_color = SPARK_COLOR
 	material.emission_enabled = true
 	material.emission = SPARK_COLOR

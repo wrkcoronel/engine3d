@@ -2,6 +2,9 @@ class_name MagazineInHand
 extends RefCounted
 
 const MAGAZINE_MARKER_PATH := "Visual/Carregador/Conferencia"
+const DROP_START := 0.06
+const DROP_END := 0.4
+const BRING_START := 0.35
 
 
 static func place(
@@ -25,8 +28,8 @@ static func place(
 	var pull := AmmoCheckPose.magazine_pull(check_marker)
 	var pulled_out := parent.global_transform * seated_local.translated(pull)
 	var at_face := _at_face(check_marker, camera_transform)
-	var drop := smoothstep(0.0, 0.3, amount)
-	var bring_to_face := smoothstep(0.25, 1.0, amount)
+	var drop := smoothstep(DROP_START, DROP_END, amount)
+	var bring_to_face := smoothstep(BRING_START, 1.0, amount)
 	var dropped := seated.interpolate_with(pulled_out, drop)
 	magazine.global_transform = dropped.interpolate_with(at_face, bring_to_face)
 

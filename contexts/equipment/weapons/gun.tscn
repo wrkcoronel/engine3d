@@ -31,6 +31,7 @@
 [ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/sounds/empty_click.wav" id="21_empty"]
 [ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/sounds/weapon_switch.wav" id="22_switch"]
 [ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/cartucho_entra.wav" id="23_shell_in"]
+[ext_resource type="AudioStream" path="res://contexts/equipment/weapons/models/boito_pump/sounds/telha_puxa.wav" id="24_pump"]
 [ext_resource type="Shader" path="res://contexts/equipment/weapons/ui/scope_overlay.gdshader" id="24_scope_shader"]
 
 [sub_resource type="AudioStreamRandomizer" id="16_pistol_shot"]
@@ -112,6 +113,11 @@ max_polyphony = 4
 
 [node name="ShellIn" type="AudioStreamPlayer" parent="Sounds"]
 stream = ExtResource("23_shell_in")
+volume_db = -12.0
+max_polyphony = 4
+
+[node name="Pump" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("24_pump")
 volume_db = -12.0
 max_polyphony = 4
 

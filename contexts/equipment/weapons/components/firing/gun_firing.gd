@@ -128,6 +128,7 @@ func _interrupt_for_shot() -> void:
 		return
 	if _reloader.reloading:
 		_sounds.reload.stop()
+		_sounds.pump.stop()
 		_reloader.interrupt(_tween_source.create_tween())
 	else:
 		_check.interrupt()

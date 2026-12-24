@@ -22,6 +22,13 @@ func reset(_model: Node3D) -> void:
 	pass
 
 
+static func rack_pull(share: float, start: float, end: float) -> float:
+	var middle := lerpf(start, end, 0.5)
+	var pulling := smoothstep(start, middle, share)
+	var pushing := smoothstep(middle, end, share)
+	return pulling * (1.0 - pushing)
+
+
 func chamber_open(state: GunActionState) -> float:
 	if not state.checking_chamber:
 		return 0.0

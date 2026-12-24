@@ -31,7 +31,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _turn(relative: Vector2) -> void:
-	if _body == null:
+	if _body == null or _rig.captivity.is_active():
 		return
 	var sensitivity := SENS * _rig.look_sensitivity_scale
 	_body.rotate_y(-relative.x * sensitivity)

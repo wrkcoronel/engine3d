@@ -5,8 +5,13 @@ const CHAMBER_CHECK_TIME := 1.6
 const NORMAL_SPEED := 8.0
 const INTERRUPTED_SPEED := 22.0
 const SETTLED := 0.001
+const RAISE_SPEED := 6.0
+const LOWER_SPEED := 4.0
+const INTERRUPTED_LOWER_SPEED := 14.0
+const LOWERS_AT := 0.06
 
 var amount := 0.0
+var raised := 0.0
 var checking_chamber := false
 var active := false
 
@@ -32,6 +37,7 @@ func cancel() -> void:
 	_held_by_reload_key = false
 	active = false
 	amount = 0.0
+	raised = 0.0
 
 
 func update(
@@ -44,6 +50,7 @@ func update(
 		_timer = 0.0
 		_held_by_reload_key = false
 	_blend(delta, return_fast)
+	_raise(delta, return_fast)
 
 
 func _follow_keys(delta: float, reload_key_down: bool, check_key_down: bool) -> void:
@@ -71,3 +78,13 @@ func _blend(delta: float, return_fast: bool) -> void:
 	amount = lerpf(amount, target, minf(delta * speed, 1.0))
 	if amount < SETTLED:
 		amount = 0.0
+
+
+func _raise(delta: float, return_fast: bool) -> void:
+	if _suppressed or return_fast:
+		raised = move_toward(raised, 0.0, delta * INTERRUPTED_LOWER_SPEED)
+		return
+	if active or amount > LOWERS_AT:
+		raised = move_toward(raised, 1.0, delta * RAISE_SPEED)
+		return
+	raised = move_toward(raised, 0.0, delta * LOWER_SPEED)

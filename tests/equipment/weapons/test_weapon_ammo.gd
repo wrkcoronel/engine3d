@@ -54,3 +54,12 @@ func test_magazine_rounds_leave_the_chamber_out() -> void:
 	assert_eq(ammo.magazine_rounds(), 7, "o pente tem tudo menos a camara")
 	ammo.loaded = 0
 	assert_eq(ammo.magazine_rounds(), 0, "vazia nao fica negativa")
+
+
+func test_magazine_after_reload_counts_the_reserve() -> void:
+	var ammo := WeaponAmmo.full(7, 20)
+	ammo.loaded = 3
+	assert_eq(ammo.magazine_rounds_after_reload(), 7, "reserva sobrando enche o pente")
+	ammo.reserve = 2
+	assert_eq(ammo.magazine_rounds_after_reload(), 4, "reserva curta enche so uma parte")
+	assert_eq(ammo.loaded, 3, "a conta nao mexe na municao")

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c26dxblgf6sl8"]
 
+[ext_resource type="Script" path="res://contexts/equipment/weapons/components/hands/hand_grip.gd" id="99_grip"]
 [ext_resource type="Material" path="res://contexts/equipment/weapons/models/pistol_1911/materials/pistola_cabo.tres" id="Material_cabo"]
 [ext_resource type="Material" path="res://contexts/equipment/weapons/models/pistol_1911/materials/pistola_cano.tres" id="Material_cano"]
 [ext_resource type="Material" path="res://contexts/equipment/weapons/models/pistol_1911/materials/pistola_carregador.tres" id="Material_carregador"]
@@ -244,7 +245,7 @@ omni_attenuation = 1.6
 shadow_enabled = true
 
 [node name="AlinhamentoMira" type="Marker3D" parent="." unique_id=123274459]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0385, 0.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0385, 0.4)
 gizmo_extents = 0.04
 
 [node name="CartuchoTopo" parent="Visual/Carregador" instance=ExtResource("Cartucho_45")]
@@ -390,3 +391,56 @@ layers = 2
 cast_shadow = 0
 mesh = ExtResource("Mesh_tunel_mola")
 material_override = ExtResource("Material_recessos")
+
+[node name="Recarga" type="Marker3D" parent="."]
+transform = Transform3D(0.62214607, -0.49229336, -0.60875416, 0.71549636, 0.6731641, 0.18685558, 0.3178037, -0.5518129, 0.7710405, 0, -0.08, 0.045)
+editor_description = "Troca do pente: a arma sobe e se inclina ate este ponto (boca do encaixe) chegar em metadata/alvo (espaco da camera), com o +Z para o olho e o +Y para cima na tela."
+metadata/alvo = Vector3(0.03, -0.05, -0.31)
+
+[node name="PegaCabo" type="Marker3D" parent="Visual/Cabo"]
+transform = Transform3D(0.06056, 0.99386, -0.0926, -0.95759, 0.03167, -0.2864, -0.28171, 0.10602, 0.95362, 0.01613, -0.05989, 0.04499)
+script = ExtResource("99_grip")
+finger_bends = PackedVector3Array(-15, 16.6, 44.8, 12.7, 4.1, 14, 52.3, 64.4, 51.7, 63.6, 67.6, 34.2, 62.4, 54.9, 42.9)
+finger_spread = -5
+thumb_across = 39.67436
+elbow_in_view = Vector3(0.1, -0.6, 0.79)
+
+[node name="PegaGatilho" type="Marker3D" parent="Visual/Cabo"]
+transform = Transform3D(0.06056, 0.99386, -0.0926, -0.95759, 0.03167, -0.2864, -0.28171, 0.10602, 0.95362, 0.01613, -0.05989, 0.04499)
+script = ExtResource("99_grip")
+finger_bends = PackedVector3Array(-15, 16.6, 44.8, 1.9, 69.9, 29.5, 52.3, 64.4, 51.7, 63.6, 67.6, 34.2, 62.4, 54.9, 42.9)
+finger_spread = -5
+thumb_across = 39.67436
+elbow_in_view = Vector3(0.1, -0.6, 0.79)
+
+[node name="PegaApoio" type="Marker3D" parent="Visual/Cabo"]
+transform = Transform3D(-0.45886, -0.79858, -0.38951, 0.85976, -0.50968, 0.03212, -0.22418, -0.32015, 0.92046, -0.02101, -0.07091, 0.01744)
+script = ExtResource("99_grip")
+finger_bends = PackedVector3Array(-5.3, 18.8, -2, 38.9, 58.9, 27.8, 56.5, 48.5, 20, 53.4, 48.5, 29.7, 45.6, 45.8, 41.7)
+finger_spread = 4.73118
+thumb_across = 0
+elbow_in_view = Vector3(0, -0.6, 0.8)
+
+[node name="PegaCorredica" type="Marker3D" parent="Visual/Corpo"]
+transform = Transform3D(0.91785, -0.00295, 0.39692, 0.05329, 0.99184, -0.11584, -0.39333, 0.12747, 0.91052, -0.01907, 0.05514, 0.06797)
+script = ExtResource("99_grip")
+finger_bends = PackedVector3Array(-15, 32, -10, 52.4, 42.1, 32.7, 67.4, 57.3, 30.6, 75.4, 64.4, 47.8, 70.6, 73, 32.4)
+finger_spread = -5
+thumb_across = 25.89
+elbow_in_view = Vector3(-0.75, -0.65, 0.1)
+
+[node name="PegaPente" type="Marker3D" parent="Visual/Carregador"]
+transform = Transform3D(-0.38182, -0.91881, -0.10004, 0.91859, -0.36532, -0.15076, 0.10197, -0.14945, 0.9835, -0.03345, -0.11045, 0.0556)
+script = ExtResource("99_grip")
+finger_bends = PackedVector3Array(12.9, 3.2, -12, 42.7, 43.3, 15.5, 46.9, 57.3, 35.6, 47.1, 62.2, 36.8, 56.3, 50.9, 33.3)
+finger_spread = -0.09162
+thumb_across = 7.17523
+elbow_in_view = Vector3(0.02, -0.2, 0.98)
+
+[node name="PegaBase" type="Marker3D" parent="Visual/Carregador"]
+transform = Transform3D(-0.92018, -0.25134, -0.30017, 0.3135, -0.93229, -0.18041, -0.2345, -0.26011, 0.93667, -0.00686, -0.10404, 0.0491)
+script = ExtResource("99_grip")
+finger_bends = PackedVector3Array(-0.2, 5, 5.2, 25.6, 29.7, 14.7, 25.4, 34.3, 20.8, 27.9, 38.7, 19.9, 31.5, 39.9, 20.5)
+finger_spread = 4.50101
+thumb_across = 10.45977
+elbow_in_view = Vector3(0.02, -0.2, 0.98)

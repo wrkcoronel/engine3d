@@ -9,6 +9,7 @@ var cycle_left := 0.0
 var cycle_total := 0.0
 var casing_ejected := false
 var casing_parent: Node
+var rack_share := 0.0
 
 
 func start_cycle(duration: float) -> void:

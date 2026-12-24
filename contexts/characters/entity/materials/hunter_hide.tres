@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://contexts/characters/entity/materials/hunter_hide.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://contexts/characters/entity/models/hunter/textures/hunter_skin_color.jpg" id="2_color"]
+[ext_resource type="Texture2D" path="res://contexts/characters/entity/models/hunter/textures/hunter_skin_normal.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://contexts/characters/entity/models/hunter/textures/hunter_moss_color.jpg" id="4_moss"]
+
+[sub_resource type="FastNoiseLite" id="fine"]
+noise_type = 1
+frequency = 0.014
+fractal_type = 1
+fractal_octaves = 6
+fractal_gain = 0.6
+
+[sub_resource type="NoiseTexture2D" id="fine_texture"]
+seamless = true
+generate_mipmaps = true
+noise = SubResource("fine")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/skin_color = ExtResource("2_color")
+shader_parameter/skin_normal = ExtResource("3_normal")
+shader_parameter/moss_color = ExtResource("4_moss")
+shader_parameter/fine_noise = SubResource("fine_texture")

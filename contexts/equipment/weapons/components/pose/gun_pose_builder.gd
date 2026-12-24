@@ -22,9 +22,6 @@ static func add_ammo_check(
 	turns_pistol_first: bool
 ) -> void:
 	if AmmoCheckPose.holds_magazine(check_marker):
-		var held_offset := AmmoCheckPose.HELD_GUN_OFFSET * check_amount
-		var held_turn := AmmoCheckPose.HELD_GUN_TURN * check_amount
-		pose.add(held_offset, held_turn)
 		return
 	var turn := maxf(check_amount, reload_turn)
 	if turns_pistol_first:

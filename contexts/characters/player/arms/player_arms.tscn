@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://contexts/characters/player/arms/player_arms.gd" id="1_arms"]
+[ext_resource type="PackedScene" path="res://contexts/characters/player/arms/models/player_arms.glb" id="2_model"]
+
+[node name="PlayerArms" type="Node3D"]
+script = ExtResource("1_arms")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://app/forest_walk/forest_walk.gd" id="1_walk"]
 [ext_resource type="PackedScene" path="res://contexts/scenery/sunlit_forest/sunlit_forest.tscn" id="2_forest"]
@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" path="res://contexts/equipment/flashlight/flashlight.tscn" id="7_flashlight"]
 [ext_resource type="PackedScene" path="res://contexts/interface/pause_menu/pause_menu.tscn" id="8_pause_menu"]
 [ext_resource type="PackedScene" path="res://contexts/interface/phone_camera/phone_camera.tscn" id="9_phone_camera"]
+[ext_resource type="PackedScene" path="res://contexts/characters/entity/entity.tscn" id="10_entity"]
+[ext_resource type="PackedScene" path="res://contexts/characters/player/health/health.tscn" id="11_health"]
+[ext_resource type="PackedScene" path="res://contexts/scenery/street/street.tscn" id="12_street"]
+[ext_resource type="Script" path="res://contexts/scenery/sunlit_forest/components/ambience/forest_ambience.gd" id="13_ambience"]
 
 [node name="ForestWalk" type="Node3D"]
 script = ExtResource("1_walk")
@@ -18,7 +22,12 @@ night_foliage = true
 
 [node name="Atmosphere" parent="." instance=ExtResource("3_atmosphere")]
 
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("13_ambience")
+
 [node name="Campfire" parent="." instance=ExtResource("6_campfire")]
+
+[node name="Street" parent="." instance=ExtResource("12_street")]
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 
@@ -28,11 +37,19 @@ hand_inertia = 1.0
 parts_cast_shadow = true
 
 [node name="Flashlight" parent="." instance=ExtResource("7_flashlight")]
-beam_strength = 20.0
-beam_style = 1
+beam_strength = 11.0
+beam_style = 2
 mount = 1
 beam_angle_degrees = 27.0
 starts_on = true
+
+[node name="Entity" parent="." instance=ExtResource("10_entity")]
+chase_speed = 3.2
+rush_speed = 6.8
+rush_chance = 0.65
+starts_as_hunter = true
+
+[node name="Health" parent="." instance=ExtResource("11_health")]
 
 [node name="PhoneCamera" parent="." instance=ExtResource("9_phone_camera")]
 

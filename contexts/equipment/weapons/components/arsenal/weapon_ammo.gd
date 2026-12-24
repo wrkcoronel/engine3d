@@ -37,6 +37,11 @@ func magazine_rounds() -> int:
 	return maxi(loaded - 1, 0)
 
 
+func magazine_rounds_after_reload() -> int:
+	var loaded_after_reload := loaded + missing_rounds()
+	return maxi(loaded_after_reload - 1, 0)
+
+
 func missing_rounds() -> int:
 	var empty_places := full_load() - loaded
 	return clampi(empty_places, 0, reserve)

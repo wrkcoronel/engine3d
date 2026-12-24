@@ -9,7 +9,8 @@ static func solve_leg(rig: HunterRig, index: int, foot: HunterFoot) -> void:
 	var target := rig.model.to_local(foot.target) - leg.position
 	var upper_length := knee.position.length()
 	var lower_length := ankle.position.length()
-	var distance := clampf(target.length(), .05, upper_length + lower_length - .001)
+	var longest := HunterJointLimits.leg_reach(upper_length, lower_length)
+	var distance := clampf(target.length(), .05, longest)
 	var direction := target.normalized()
 	if direction.length_squared() < .01:
 		direction = Vector3.DOWN

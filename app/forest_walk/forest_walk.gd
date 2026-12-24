@@ -1,24 +1,54 @@
 extends Node3D
 
-const START_DISTANCE := 40.0
+const START_DISTANCE := 101.0
 const SHADOW_ATLAS_SIZE := 4096
 const RENDER_SCALE := 0.77
 const UPSCALE_SHARPNESS := 0.4
 const CAMERA_FIELD_OF_VIEW := 65.0
+const QUIET_START_SECONDS := 12.0
+const TRAIL_LAMP_DISTANCES: Array[float] = [127.0, 150.0, 173.0]
+const TRAIL_LAMP_SIDE := 2.1
 
 @onready var _forest: SunlitForest = $SunlitForest
 @onready var _campfire: Node3D = $Campfire
+@onready var _street: Street = $Street
 @onready var _player: CharacterBody3D = $Player
+@onready var _entity: SpectralEntity = $Entity
 @onready var _camera: Camera3D = $Player/Head/Camera
 
 
 func _ready() -> void:
 	_campfire.global_position = _forest.clearing_position()
+	_open_the_street()
 	_player.global_transform = _forest.standing_transform(START_DISTANCE)
 	_player.reset_physics_interpolation()
+	_entity.change_region(_forest.walkable_area(), _forest.ground_height_at, QUIET_START_SECONDS)
 	_camera.fov = CAMERA_FIELD_OF_VIEW
 	_raise_image_quality()
 	MuzzleSmoke.set_glow_strength(0.0)
+
+
+func _open_the_street() -> void:
+	var road := _forest.road()
+	var trail := _forest.trail()
+	var trail_end := trail.point_at(trail.length())
+	_street.build(
+		road.path.curve(),
+		road.height_at,
+		_forest.ground_height_at,
+		ForestRoad.HALF_WIDTH,
+		trail_end
+	)
+	_street.light_the_way(_places_beside_the_trail())
+
+
+func _places_beside_the_trail() -> Array[Transform3D]:
+	var places: Array[Transform3D] = []
+	var side := TRAIL_LAMP_SIDE
+	for distance_along: float in TRAIL_LAMP_DISTANCES:
+		places.append(_forest.place_beside_trail(distance_along, side))
+		side = -side
+	return places
 
 
 func _exit_tree() -> void:

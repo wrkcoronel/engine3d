@@ -16,6 +16,7 @@ const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.1
 const STAND_EYE := 0.7
 const CROUCH_EYE := 0.1
+const LEAST_CAPTIVE_FLICKER := 0.4
 
 var is_sprinting := false
 var is_sliding := false
@@ -26,6 +27,7 @@ var _slide_dir := Vector3.ZERO
 var _slide_speed := 0.0
 var _telemetry := PlayerTelemetry.new()
 var _water := PlayerWater.new()
+var _captive := PlayerCaptive.new()
 
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _shape: CapsuleShape3D = _collision.shape
@@ -33,6 +35,8 @@ var _water := PlayerWater.new()
 @onready var _camera: Camera3D = $Head/Camera
 @onready var _mouse_look: MouseLook = $MouseLook
 @onready var _rig: PlayerRig = $Rig
+@onready var _footsteps: PlayerFootsteps = $Footsteps
+@onready var _body_fall: BodyFallSound = $BodyFall
 
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _ready() -> void:
 	_head.bind(_rig)
 	_mouse_look.bind(self, _head, _rig)
 	_water.setup_overlay(self)
+	_body_fall.bind(_rig.captivity)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -71,6 +76,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _rig.captivity.is_active():
+		_be_captive(delta)
+		return
 	var input := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
@@ -132,7 +140,17 @@ func _physics_process(delta: float) -> void:
 	_water.update_interaction(
 		water_volume, global_position, horizontal_speed, _camera.global_position.y, delta
 	)
+	_footsteps.advance(self, is_sliding or water_depth > 0.0, delta)
 	_report_telemetry(delta)
+
+
+func _be_captive(delta: float) -> void:
+	_crouching = false
+	is_sliding = false
+	is_sprinting = false
+	_rig.is_sprinting = false
+	_captive.step(self, _head, _camera, _rig.captivity, delta)
+	get_tree().call_group("held_flashlights", "sense_threat", LEAST_CAPTIVE_FLICKER)
 
 
 func _report_telemetry(delta: float) -> void:

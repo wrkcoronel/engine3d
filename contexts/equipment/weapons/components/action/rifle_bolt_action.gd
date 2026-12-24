@@ -13,6 +13,7 @@ const HANDLE_PIVOT := Vector3(0.0, 0.008, 0.0)
 const OPEN_ENOUGH_TO_SEE := 0.3
 const CYCLE_TIME := 0.9
 const WAIT_AFTER_SHOT := 0.15
+const RACK_START := 0.15
 const CASING := preload("res://contexts/equipment/weapons/models/ammo/cartridge_308.tscn")
 const EJECT_POINT := Vector3(0.018, 0.012, -0.11)
 const EJECT_SPEED := Vector3(1.1, 0.9, 0.35)
@@ -36,6 +37,10 @@ func update(model: Node3D, state: GunActionState) -> void:
 		if should_eject(state, hand_time):
 			state.casing_ejected = true
 			CasingEjector.eject(CASING, state.casing_parent, model, EJECT_POINT, EJECT_SPEED)
+	if state.rack_share > RACK_START:
+		var rack_time := inverse_lerp(RACK_START, 1.0, state.rack_share)
+		lift = maxf(lift, _cycle_lift(rack_time))
+		pull = maxf(pull, _cycle_pull(rack_time))
 	_place_handle(model, lift, pull)
 	_show_open_action(model, pull, state.loaded_rounds)
 
