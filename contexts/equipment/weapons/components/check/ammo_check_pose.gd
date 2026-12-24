@@ -7,8 +7,6 @@ const MAGAZINE_NODE := "Carregador"
 const TARGET_META := "alvo"
 const PULL_META := "puxar_carregador"
 const DEFAULT_TARGET := Vector3(0.05, -0.1, -0.3)
-const HELD_GUN_OFFSET := Vector3(0.0, -0.05, 0.03)
-const HELD_GUN_TURN := Vector3(-0.12, 0.12, 0.3)
 
 
 static func marker(model: Node3D, checking_chamber: bool) -> Marker3D:

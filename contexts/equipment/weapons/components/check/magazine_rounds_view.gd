@@ -19,14 +19,16 @@ static func prepare(model: Node3D) -> void:
 		hole.set_meta(FULL_MATERIAL_META, hole.material_override)
 
 
-static func update(
-	model: Node3D, magazine_rounds: int, check_marker: Marker3D, amount: float
-) -> void:
+static func is_out_for_check(check_marker: Marker3D, check_amount: float) -> bool:
+	if not AmmoCheckPose.holds_magazine(check_marker):
+		return false
+	return smoothstep(0.0, 0.3, check_amount) > MAGAZINE_OUT_AT
+
+
+static func update(model: Node3D, magazine_rounds: int, magazine_out: bool) -> void:
 	_paint_holes(model, magazine_rounds)
 	_place_follower(model, magazine_rounds)
 	_show_tube_mouth_round(model, magazine_rounds)
-	var pulled_out := smoothstep(0.0, 0.3, amount) > MAGAZINE_OUT_AT
-	var magazine_out := AmmoCheckPose.holds_magazine(check_marker) and pulled_out
 	var magazine_marker := model.get_node_or_null(MagazineInHand.MAGAZINE_MARKER_PATH)
 	if magazine_marker == null:
 		return

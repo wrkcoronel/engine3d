@@ -11,6 +11,7 @@ var magazine: Node3D
 var rest_position := Vector3.ZERO
 var rest_rotation := Vector3.ZERO
 var magazine_rest := Vector3.ZERO
+var magazine_rest_rotation := Vector3.ZERO
 
 
 func is_holding() -> bool:
@@ -24,6 +25,7 @@ func take_out(new_model: Node3D, flash: GunMuzzleFlash, reloader: GunReloader) -
 	rest_rotation = model.rotation
 	magazine = model.get_node(MAGAZINE_PATH) as Node3D
 	magazine_rest = magazine.position
+	magazine_rest_rotation = magazine.rotation
 	var muzzle_light := model.get_node(MUZZLE_LIGHT_PATH) as OmniLight3D
 	var flash_visual := model.get_node(MUZZLE_FLASH_PATH) as MuzzleFlashVisual
 	flash.attach(flash_visual, muzzle_light)
@@ -37,6 +39,7 @@ func put_away(action: GunAction, flash: GunMuzzleFlash, reloader: GunReloader) -
 	model.position = rest_position
 	model.rotation = rest_rotation
 	magazine.position = magazine_rest
+	magazine.rotation = magazine_rest_rotation
 	flash.hide()
 	model.visible = false
 

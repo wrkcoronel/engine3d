@@ -49,11 +49,12 @@ func select(index: int) -> void:
 func cycle(step: int) -> void:
 	if holster.is_changing_weapon():
 		return
-	if holster.holstered:
+	if holster.holstered and _arsenal.has_weapon(_arsenal.current_index):
 		switch_to(_arsenal.current_index)
 		return
 	var next_index := _arsenal.neighbor_index(_arsenal.current_index, step)
-	switch_to(next_index)
+	if _arsenal.has_weapon(next_index):
+		switch_to(next_index)
 
 
 func switch_to(index: int) -> void:
@@ -82,6 +83,20 @@ func put_away_weapon() -> void:
 	holster.holstered = true
 
 
+func let_go() -> void:
+	put_away_weapon()
+	holster.start_away()
+	_action_state.stop_cycle()
+	hand.put_away(_current_action(), _flash, _reloader)
+	if on_equipped.is_valid():
+		on_equipped.call()
+
+
+func take_from_ground(index: int) -> void:
+	equip(index)
+	holster.start_drawing()
+
+
 func finish_pending() -> void:
 	if not holster.has_pending():
 		return
@@ -106,6 +121,10 @@ func equip(index: int) -> void:
 	hand.take_out(models[index], _flash, _reloader)
 	if on_equipped.is_valid():
 		on_equipped.call()
+
+
+func current_weapon() -> WeaponStats:
+	return _arsenal.current_stats()
 
 
 func _current_action() -> GunAction:

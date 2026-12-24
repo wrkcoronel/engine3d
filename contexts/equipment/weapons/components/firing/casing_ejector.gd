@@ -3,14 +3,14 @@ extends RefCounted
 
 const FLIGHT_TIME := 0.8
 const HALF_GRAVITY := Vector3(0.0, -4.9, 0.0)
-const BULLET_NODE := "Projetil"
+const SPENT_PARTS: Array[String] = ["Projetil", "Fechamento"]
 
 
 static func eject(
 	casing_scene: PackedScene, parent: Node, weapon: Node3D, point: Vector3, speed: Vector3
 ) -> void:
 	var casing := casing_scene.instantiate() as Node3D
-	(casing.get_node(BULLET_NODE) as Node3D).visible = false
+	_hide_spent_parts(casing)
 	parent.add_child(casing)
 	var start := weapon.global_transform * Transform3D(Basis.IDENTITY, point)
 	casing.global_transform = start
@@ -21,6 +21,13 @@ static func eject(
 	var flight := casing.create_tween()
 	flight.tween_method(fly, 0.0, FLIGHT_TIME, FLIGHT_TIME)
 	flight.tween_callback(casing.queue_free)
+
+
+static func _hide_spent_parts(casing: Node3D) -> void:
+	for part_name: String in SPENT_PARTS:
+		var part := casing.get_node_or_null(part_name) as Node3D
+		if part != null:
+			part.visible = false
 
 
 static func random_spin() -> Vector3:

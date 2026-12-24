@@ -6,6 +6,8 @@ const HANDLE_PATH := "Visual/Corpo/Alavanca"
 const CYCLE_TRAVEL_META := "curso"
 const CHECK_TRAVEL_META := "conferencia"
 const CYCLE_TIME := 0.06
+const RACK_START := 0.3
+const RACK_END := 0.95
 const CASING := preload("res://contexts/equipment/weapons/models/ammo/cartridge_22.tscn")
 const EJECT_POINT := Vector3(0.018, 0.004, -0.09)
 const EJECT_SPEED := Vector3(2.2, 1.4, 0.4)
@@ -23,7 +25,8 @@ func update(model: Node3D, state: GunActionState) -> void:
 	if state.is_cycling():
 		cycle_travel = full_cycle_travel * state.cycle_swing()
 	var check_travel := full_check_travel * chamber_open(state)
-	var travel := maxf(cycle_travel, check_travel)
+	var rack_travel := full_cycle_travel * rack_pull(state.rack_share, RACK_START, RACK_END)
+	var travel := maxf(maxf(cycle_travel, check_travel), rack_travel)
 	_place_bolt(model, travel)
 	show_chamber_round(model, travel, state.loaded_rounds)
 	if should_eject(state, state.cycle_progress()):

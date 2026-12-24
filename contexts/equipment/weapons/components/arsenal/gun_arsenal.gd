@@ -5,6 +5,8 @@ var weapons: Array[WeaponStats] = WeaponCatalog.all()
 var ammo: Array[WeaponAmmo] = []
 var current_index := 0
 
+var _lost: Array[int] = []
+
 
 func _init() -> void:
 	_fill_ammo()
@@ -18,7 +20,17 @@ static func with_weapons(chosen: Array[WeaponStats]) -> GunArsenal:
 
 
 func has_weapon(index: int) -> bool:
-	return index >= 0 and index < weapons.size()
+	var exists := index >= 0 and index < weapons.size()
+	return exists and not _lost.has(index)
+
+
+func lose(index: int) -> void:
+	if not _lost.has(index):
+		_lost.append(index)
+
+
+func recover(index: int) -> void:
+	_lost.erase(index)
 
 
 func _fill_ammo() -> void:
@@ -36,4 +48,9 @@ func current_ammo() -> WeaponAmmo:
 
 
 func neighbor_index(from_index: int, step: int) -> int:
-	return posmod(from_index + step, weapons.size())
+	var index := from_index
+	for _weapon: WeaponStats in weapons:
+		index = posmod(index + step, weapons.size())
+		if has_weapon(index):
+			return index
+	return from_index

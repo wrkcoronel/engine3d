@@ -33,6 +33,11 @@ func start_away() -> void:
 	amount = 1.0
 
 
+func start_drawing() -> void:
+	holstered = false
+	amount = 1.0
+
+
 func is_away() -> bool:
 	return holstered and amount >= 1.0
 

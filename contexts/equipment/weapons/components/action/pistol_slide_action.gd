@@ -17,6 +17,9 @@ const BARREL_TILT := 0.02
 const BARREL_PIVOT := Vector3(0.0, 0.02, -0.145)
 const HAMMER_PIN := Vector3(0.0, 0.007, 0.031)
 const HAMMER_FALL := deg_to_rad(-38.0)
+const LOCKS_OPEN_AT := 0.5
+const RELEASE_START := 0.5
+const RELEASE_END := 0.62
 const CASING := preload("res://contexts/equipment/weapons/models/ammo/cartridge_45.tscn")
 const EJECT_POINT := Vector3(0.016, 0.022, -0.02)
 const EJECT_SPEED := Vector3(2.0, 1.7, 0.5)
@@ -39,7 +42,8 @@ func chamber_open(state: GunActionState) -> float:
 
 func update(model: Node3D, state: GunActionState) -> void:
 	var cock := _cock_hammer(state)
-	var check_travel := _check_travel(model, state)
+	var locked_travel := _locked_open_travel(state)
+	var check_travel := maxf(_check_travel(model, state), locked_travel)
 	var slide_travel := check_travel
 	if state.is_cycling():
 		slide_travel = maxf(slide_travel, SLIDE_TRAVEL * state.cycle_swing())
@@ -47,7 +51,10 @@ func update(model: Node3D, state: GunActionState) -> void:
 			state.casing_ejected = true
 			CasingEjector.eject(CASING, state.casing_parent, model, EJECT_POINT, EJECT_SPEED)
 	_place_slide(model, check_travel, slide_travel)
-	_place_hammer(model, _hammer_fall(state, cock, slide_travel))
+	var hammer_fall := _hammer_fall(state, cock, slide_travel)
+	if locked_travel > 0.0 or state.rack_share > 0.0:
+		hammer_fall = 0.0
+	_place_hammer(model, hammer_fall)
 	var pistol_round := model.get_node(PISTOL_ROUND_PATH) as Node3D
 	var opened_enough := slide_travel > VISIBLE_TRAVEL
 	pistol_round.visible = opened_enough and state.loaded_rounds > 0
@@ -56,6 +63,14 @@ func update(model: Node3D, state: GunActionState) -> void:
 func reset(model: Node3D) -> void:
 	_place_slide(model, 0.0, 0.0)
 	(model.get_node(PISTOL_ROUND_PATH) as Node3D).visible = false
+
+
+func _locked_open_travel(state: GunActionState) -> float:
+	if state.loaded_rounds > 0:
+		return 0.0
+	if state.is_cycling() and state.cycle_progress() < LOCKS_OPEN_AT:
+		return 0.0
+	return SLIDE_TRAVEL * (1.0 - smoothstep(RELEASE_START, RELEASE_END, state.rack_share))
 
 
 func _cock_hammer(state: GunActionState) -> float:

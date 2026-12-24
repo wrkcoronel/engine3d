@@ -3,6 +3,10 @@ extends RefCounted
 
 const SHELL_PATH := "Visual/Corpo/CartuchoRecarga"
 const TUBE_MOUTH_PATH := "Visual/Corpo/CartuchoCarga"
+const TURN_SHARE := 0.23
+const PUMP_SHARE := 0.38
+const LOWER_SHARE := 0.16
+const SHOWS_PUMP := 0.7
 const REST_META := "rest_position"
 const BELOW_WINDOW := Vector3(0.02, -0.14, 0.04)
 const KEY_TIMES: Array[float] = [0.32, 0.5, 0.62, 0.72, 1.0]
@@ -23,13 +27,11 @@ const THUMB_PRESS := Vector3(0.0, 0.004, 0.0)
 const THUMB_SLIDE := Vector3(0.0, 0.0, -0.006)
 const INSIDE_TUBE := Vector3(0.0, -0.0165, -0.19)
 
-var _camera: Camera3D
 var _model: Node3D
 var _pose: GunReloadPose
 
 
-func _init(camera: Camera3D, model: Node3D, pose: GunReloadPose) -> void:
-	_camera = camera
+func _init(model: Node3D, pose: GunReloadPose) -> void:
 	_model = model
 	_pose = pose
 
@@ -45,26 +47,32 @@ static func stop(model: Node3D) -> void:
 
 func add_steps(
 	tween: Tween,
-	turn_time: float,
+	reload_time: float,
 	time_per_shell: float,
 	shell_count: int,
 	on_shell_click: Callable,
-	on_shell_inside: Callable
+	on_shell_inside: Callable,
+	on_pump: Callable
 ) -> void:
 	_remember_tube_mouth_rest()
+	var turn_time := reload_time * TURN_SHARE
 	var push_time := time_per_shell * PUSH_START
 	var slide_time := time_per_shell * (1.0 - PUSH_START)
 	tween.tween_property(_pose, "turn", 1.0, turn_time)
 	for shell_index: int in shell_count:
 		var first_shell := shell_index == 0
-		var push := tween.tween_method(_move_shell.bind(first_shell), 0.0, PUSH_START, push_time)
+		var push := tween.tween_method(_advance.bind(first_shell), 0.0, PUSH_START, push_time)
 		push.set_trans(Tween.TRANS_LINEAR)
 		tween.tween_callback(on_shell_click)
-		var slide := tween.tween_method(_move_shell.bind(false), PUSH_START, 1.0, slide_time)
+		var slide := tween.tween_method(_advance.bind(false), PUSH_START, 1.0, slide_time)
 		slide.set_trans(Tween.TRANS_LINEAR)
 		tween.tween_callback(on_shell_inside)
 	tween.tween_callback(_finish)
 	tween.tween_property(_pose, "turn", 0.0, turn_time)
+	tween.parallel().tween_property(_pose, "racking", SHOWS_PUMP, turn_time)
+	tween.tween_callback(on_pump)
+	tween.tween_interval(reload_time * PUMP_SHARE)
+	tween.tween_property(_pose, "racking", 0.0, reload_time * LOWER_SHARE)
 
 
 func _remember_tube_mouth_rest() -> void:
@@ -77,21 +85,32 @@ func _remember_tube_mouth_rest() -> void:
 
 func _finish() -> void:
 	_pose.offset = Vector3.ZERO
+	_pose.clear_shell()
 	stop(_model)
 
 
-func _move_shell(progress: float, moves_tube_mouth: bool) -> void:
-	var shell := _model.get_node(SHELL_PATH) as Node3D
-	shell.position = _shell_position(shell.get_parent() as Node3D, progress)
-	shell.rotation = Vector3(_shell_tilt(progress), 0.0, 0.0)
-	shell.visible = progress < 0.99
+func _advance(progress: float, moves_tube_mouth: bool) -> void:
+	_pose.shell_progress = progress
+	_pose.lifts_tube_mouth = moves_tube_mouth
 	_pose.offset = _thumb_push(progress)
-	if moves_tube_mouth:
-		_move_tube_mouth_round(progress)
 
 
-func _shell_position(parent: Node3D, progress: float) -> Vector3:
-	var camera_transform := _camera.global_transform
+static func place(model: Node3D, camera: Camera3D, pose: GunReloadPose) -> void:
+	var shell := model.get_node(SHELL_PATH) as Node3D
+	var body := shell.get_parent() as Node3D
+	shell.transform = shell_place(camera, body, pose.shell_progress)
+	shell.visible = pose.shell_progress < 0.99
+	if pose.lifts_tube_mouth:
+		_move_tube_mouth_round(model, pose.shell_progress)
+
+
+static func shell_place(camera: Camera3D, body: Node3D, progress: float) -> Transform3D:
+	var tilt := Basis(Vector3.RIGHT, _shell_tilt(progress))
+	return Transform3D(tilt, _shell_position(camera, body, progress))
+
+
+static func _shell_position(camera: Camera3D, parent: Node3D, progress: float) -> Vector3:
+	var camera_transform := camera.global_transform
 	var window := parent.global_transform * KEY_POSITIONS[WINDOW_KEY]
 	var window_seen_by_camera := camera_transform.affine_inverse() * window
 	var hand_start := camera_transform * (window_seen_by_camera + BELOW_WINDOW)
@@ -104,7 +123,7 @@ func _shell_position(parent: Node3D, progress: float) -> Vector3:
 	return shell_position
 
 
-func _shell_tilt(progress: float) -> float:
+static func _shell_tilt(progress: float) -> float:
 	var tilt := START_TILT
 	var previous_time := 0.0
 	for key_index: int in KEY_TIMES.size():
@@ -123,8 +142,8 @@ func _thumb_push(progress: float) -> Vector3:
 	return _model.basis.orthonormalized() * push_in_gun_space
 
 
-func _move_tube_mouth_round(progress: float) -> void:
-	var tube_mouth := _model.get_node_or_null(TUBE_MOUTH_PATH) as Node3D
+static func _move_tube_mouth_round(model: Node3D, progress: float) -> void:
+	var tube_mouth := model.get_node_or_null(TUBE_MOUTH_PATH) as Node3D
 	if tube_mouth == null:
 		return
 	var rest: Vector3 = tube_mouth.get_meta(REST_META)

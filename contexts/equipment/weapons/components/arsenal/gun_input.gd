@@ -1,11 +1,12 @@
 class_name GunInput
 extends RefCounted
 
-enum Command { NONE, HOLSTER, RELOAD, SELECT, NEXT, PREVIOUS }
+enum Command { NONE, HOLSTER, RELOAD, SELECT, NEXT, PREVIOUS, PICK_UP }
 
 const RELOAD_KEY := KEY_R
 const CHECK_KEY := KEY_V
 const HOLSTER_KEY := KEY_Q
+const PICK_UP_KEY := KEY_E
 const WEAPON_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
 const NO_SELECTION := -1
 
@@ -30,6 +31,9 @@ func _read_key(keycode: Key) -> void:
 		return
 	if keycode == RELOAD_KEY:
 		command = Command.RELOAD
+		return
+	if keycode == PICK_UP_KEY:
+		command = Command.PICK_UP
 		return
 	selected_index = WEAPON_KEYS.find(keycode)
 	if selected_index != NO_SELECTION:

@@ -31,3 +31,10 @@ func test_wheel_cycles() -> void:
 	wheel.pressed = true
 	reader.read(wheel)
 	assert_eq(reader.command, GunInput.Command.PREVIOUS, "roda para baixo volta uma arma")
+
+
+func test_pick_up_key() -> void:
+	var reader := GunInput.new()
+	reader.read(_key(GunInput.PICK_UP_KEY))
+	assert_eq(reader.command, GunInput.Command.PICK_UP, "E pega a arma do chao")
+	assert_eq(reader.selected_index, GunInput.NO_SELECTION, "E nao escolhe arma")

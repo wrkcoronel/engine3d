@@ -15,6 +15,7 @@ const RELOAD_SOUNDS := {
 @onready var empty_click: AudioStreamPlayer = $EmptyClick
 @onready var switch: AudioStreamPlayer = $Switch
 @onready var shell_in: AudioStreamPlayer = $ShellIn
+@onready var pump: AudioStreamPlayer = $Pump
 
 
 static func play_shot(shot_sound: AudioStreamPlayer) -> void:
