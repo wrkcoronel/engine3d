@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ckp5x8l1dftvh"
-path="res://.godot/imported/hunter_sombra.glb-cca5073efb944d5a1089a30490a83ebf.scn"
+uid="uid://dpkmbgv8pf4vo"
+path="res://.godot/imported/hunter.glb-69f077635bf69937920276b6ae5ed6f7.scn"
 
 [deps]
 
-source_file="res://contexts/characters/entity/components/visual/hunter_sombra.glb"
-dest_files=["res://.godot/imported/hunter_sombra.glb-cca5073efb944d5a1089a30490a83ebf.scn"]
+source_file="res://contexts/characters/entity/models/hunter/hunter.glb"
+dest_files=["res://.godot/imported/hunter.glb-69f077635bf69937920276b6ae5ed6f7.scn"]
 
 [params]
 

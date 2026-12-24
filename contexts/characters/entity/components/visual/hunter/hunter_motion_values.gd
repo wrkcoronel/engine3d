@@ -32,48 +32,78 @@ const STUTTER := {
 
 const SLOW := {"cycle": 1.6, "support": .64, "step_width": .29}
 
+const WEIGHT := {
+	"lowest": .12,
+	"highest": .65,
+	"chest_delay": .16,
+}
+
+const TURN := {"free": 2.5, "contact": 9.0}
+
+const FALL := {"walk": 1.4, "run": 2.6}
+
 const WALK := {
-	"cycle": 2.3,
-	"support": .60,
-	"lean": -.02,
-	"pelvis_twist": .05,
+	"cycle": 3.2,
+	"support": .57,
+	"lean": -.03,
+	"hunch": .12,
+	"pelvis_twist": .08,
+	"pelvis_roll": .035,
 	"chest_twist": .05,
-	"chest_roll": .05,
-	"sway": .07,
-	"hip_drop": -.04,
-	"bob": .035,
-	"arm_center": .03,
-	"arm_swing": .30,
-	"elbow_bend": .06,
-	"elbow_swing": .24,
-	"contact_pitch": .28,
+	"chest_roll": .06,
+	"chest_lag": .5,
+	"chest_dip": .05,
+	"sway": .09,
+	"hip_drop": -.19,
+	"bob": .06,
+	"arm_center": .05,
+	"arm_swing": .17,
+	"arm_lag": 1.0,
+	"elbow_bend": .14,
+	"elbow_swing": .12,
+	"forearm_lag": 1.7,
+	"right_arm_share": .7,
+	"contact_pitch": .10,
 	"push_pitch": .60,
-	"heel_off": .6,
+	"heel_off": .5,
+	"pitch_release": .7,
+	"sink": .03,
 	"step_width": .22,
-	"landing": .42,
-	"foot_lift": .10,
-	"lift_peak": .6,
+	"landing": .385,
+	"landing_brake": .85,
+	"foot_lift": .06,
+	"lift_peak": 1.2,
 }
 
 const RUN := {
 	"cycle": 4.8,
 	"support": .34,
 	"lean": -.15,
+	"hunch": 0.0,
 	"pelvis_twist": .10,
+	"pelvis_roll": 0.0,
 	"chest_twist": .13,
 	"chest_roll": .035,
+	"chest_lag": 0.0,
+	"chest_dip": 0.0,
 	"sway": .02,
 	"hip_drop": -.09,
 	"bob": -.045,
 	"arm_center": -.08,
 	"arm_swing": .60,
+	"arm_lag": .35,
 	"elbow_bend": .76,
 	"elbow_swing": .22,
+	"forearm_lag": .9,
+	"right_arm_share": 1.0,
 	"contact_pitch": .10,
 	"push_pitch": .70,
 	"heel_off": .35,
+	"pitch_release": .95,
+	"sink": 0.0,
 	"step_width": .14,
 	"landing": .38,
+	"landing_brake": 1.0,
 	"foot_lift": .50,
 	"lift_peak": .7,
 }
@@ -135,12 +165,14 @@ const QUAD := {
 	"hand_lift": .50,
 	"reach": .45,
 	"paw_pitch": PI * .5,
-	"paw_retract": .18,
 	"spine_flex": .10,
 	"blend_rate": 5.0,
 }
-const WRIST_FROM_ELBOW := Vector3(.11, -.76, .09)
 const REALIGN_RATE := 3.0
 const REPLANT_MAX_SPEED := 1.5
-const MAX_STANCE_REACH := 0.8
-const HIP_MAX_DROP := 0.22
+const MAX_STANCE_REACH := 1.12
+const HIP_MAX_DROP := 0.28
+const RUN_STARTS_ABOVE_WALK := 1.3
+const LIFTED_FOOT_SLACK := 0.4
+const LEG_MARGIN := 0.04
+const STANDING_SLACK := 0.06

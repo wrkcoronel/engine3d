@@ -1,95 +1,86 @@
 class_name EntityAudio
-extends AudioStreamPlayer3D
+extends Node3D
 
-const SAMPLE_RATE := 22050.0
+const STEPS: Array[AudioStream] = [
+	preload("res://contexts/characters/entity/sounds/hunter_step_1.wav"),
+	preload("res://contexts/characters/entity/sounds/hunter_step_2.wav"),
+	preload("res://contexts/characters/entity/sounds/hunter_step_3.wav"),
+]
+const GROWL := preload("hunter_growl.wav")
+const SCARE := preload("hunter_susto.wav")
+const VOICE_HEARD_FROM := 38.0
+const LOUDEST_VOICE := -5.0
+const STEPS_HEARD_FROM := 32.0
+const STEPS_LOUDNESS := 7.0
+const STEP_PITCH_VARIATION := 1.1
+const CHASE_PITCH := 0.68
+const HURT_PITCH := 0.95
+const DEATH_PITCH := 0.5
+const PITCH_VARIATION := 0.05
+const SCARE_VOLUME := -5.0
 
-var _growl := AudioStreamPlayer3D.new()
-var _alarm := AudioStreamPlayer.new()
-var _playback: AudioStreamGeneratorPlayback
-var _phase := 0.0
-var _lfo_phase := 0.0
-var _burst := 0.0
-var _intensity := 0.0
-var _noise_seed := 1337
+var _voice := AudioStreamPlayer3D.new()
+var _feet := AudioStreamPlayer3D.new()
+var _scare := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	_growl.stream = preload("hunter_growl.wav")
-	_growl.pitch_scale = 0.68
-	_growl.max_distance = 38.0
-	_alarm.stream = preload("hunter_susto.wav")
-	_alarm.volume_db = -5.0
-	add_child(_growl)
-	add_child(_alarm)
-	var generator := AudioStreamGenerator.new()
-	generator.mix_rate = SAMPLE_RATE
-	generator.buffer_length = 0.12
-	stream = generator
-	max_distance = 34.0
-	unit_size = 6.0
-	volume_db = -8.0
-	if DisplayServer.get_name() != "headless":
-		play()
-		_playback = get_stream_playback() as AudioStreamGeneratorPlayback
+	_voice.max_distance = VOICE_HEARD_FROM
+	_voice.max_db = LOUDEST_VOICE
+	_feet.stream = _step_variations()
+	_feet.max_distance = STEPS_HEARD_FROM
+	_feet.unit_size = STEPS_LOUDNESS
+	_feet.max_polyphony = STEPS.size()
+	_scare.stream = SCARE
+	_scare.volume_db = SCARE_VOLUME
+	add_child(_voice)
+	add_child(_feet)
+	add_child(_scare)
 
 
-func _exit_tree() -> void:
-	stop()
-	_playback = null
-
-
-func trigger_burst(strength: float) -> void:
-	_burst = maxf(_burst, clampf(strength, 0.0, 1.0))
+func step() -> void:
+	_feet.play()
 
 
 func start_chase() -> void:
-	if DisplayServer.get_name() != "headless":
-		_growl.play()
-		_alarm.play()
+	_say(GROWL, CHASE_PITCH)
+	_scare.play()
+
+
+func stop_growling() -> void:
+	_voice.stop()
+
+
+func attack() -> void:
+	_say(GROWL, CHASE_PITCH)
+
+
+func hurt() -> void:
+	_say(GROWL, HURT_PITCH)
+
+
+func die() -> void:
+	_say(GROWL, DEATH_PITCH)
 
 
 func silence() -> void:
-	_growl.stop()
-	_alarm.stop()
-	_intensity = 0.0
-	_burst = 0.0
-	stop()
-	_playback = null
+	_voice.stop()
+	_feet.stop()
+	_scare.stop()
 
 
-func resume() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	if not playing:
-		play()
-	_playback = get_stream_playback() as AudioStreamGeneratorPlayback
+func _say(recording: AudioStream, pitch: float) -> void:
+	var lowest := pitch - PITCH_VARIATION
+	var highest := pitch + PITCH_VARIATION
+	_voice.stream = recording
+	_voice.pitch_scale = randf_range(lowest, highest)
+	_voice.play()
 
 
-func update_sound(delta: float, target_intensity: float) -> void:
-	_intensity = move_toward(_intensity, clampf(target_intensity, 0.0, 1.0), 3.0 * delta)
-	_burst = move_toward(_burst, 0.0, 2.2 * delta)
-	if _playback == null:
-		return
-	var frames_available := _playback.get_frames_available()
-	if frames_available <= 0:
-		return
-	var level := clampf(_intensity * 0.45 + _burst * 0.85, 0.0, 1.0)
-	for frame_index: int in range(frames_available):
-		var sample := _next_sample(level)
-		_playback.push_frame(Vector2(sample, sample))
-
-
-func _next_sample(level: float) -> float:
-	if level <= 0.005:
-		return 0.0
-	_lfo_phase += 2.6 / SAMPLE_RATE
-	var base_freq := 54.0 + sin(_lfo_phase * TAU) * 9.0 + _burst * 85.0
-	_phase = fmod(_phase + base_freq / SAMPLE_RATE, 1.0)
-	var drone := sin(_phase * TAU) * 0.55 + sin(_phase * TAU * 1.5) * 0.25
-	var static_noise := _next_noise() * (0.28 + _burst * 0.7)
-	return clampf((drone + static_noise) * level * 0.65, -0.95, 0.95)
-
-
-func _next_noise() -> float:
-	_noise_seed = (_noise_seed * 1103515245 + 12345) & 0x7fffffff
-	return (float(_noise_seed) / float(0x7fffffff)) * 2.0 - 1.0
+static func _step_variations() -> AudioStreamRandomizer:
+	var variations := AudioStreamRandomizer.new()
+	variations.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	variations.random_pitch = STEP_PITCH_VARIATION
+	for recording: AudioStream in STEPS:
+		variations.add_stream(-1, recording)
+	return variations

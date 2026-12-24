@@ -28,6 +28,17 @@ static func at_rest() -> HunterStrikePose:
 	return HunterStrikePose.new()
 
 
+static func leaning(
+	chest_pitch: float, chest_yaw: float, chest_roll: float, hip_drop: float
+) -> HunterStrikePose:
+	var pose := HunterStrikePose.new()
+	pose.pitch = chest_pitch
+	pose.yaw = chest_yaw
+	pose.roll = chest_roll
+	pose.drop = hip_drop
+	return pose
+
+
 static func sweep(attack_time: float, windup: float, mirrored: bool) -> HunterStrikePose:
 	var pose := HunterStrikePose.new()
 	pose._read(attack_time, windup, ATTACK)

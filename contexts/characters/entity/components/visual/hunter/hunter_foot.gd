@@ -10,6 +10,7 @@ var to := Vector3.ZERO
 var heading := 0.0
 var target := Vector3.ZERO
 var pitch := 0.0
+var takeoff_pitch := 0.0
 var replant := NOT_REPLANTING
 var phase_offset := 0.0
 
@@ -28,6 +29,12 @@ func is_replanting() -> bool:
 
 func is_planted() -> bool:
 	return not swinging and not is_replanting()
+
+
+func turn_within_reach(facing: float) -> void:
+	var limit := HunterJointLimits.FOOT_TURN
+	var behind := angle_difference(facing, heading)
+	heading = facing + clampf(behind, -limit, limit)
 
 
 func turn_toward(facing: float, rate: float, delta: float) -> void:

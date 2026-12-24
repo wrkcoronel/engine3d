@@ -1,31 +1,56 @@
 class_name EntityBody
 extends Node3D
 
+signal footstep
+
 const VULTO := preload("vulto.glb")
-const HUNTER := preload("hunter_sombra.glb")
+const HUNTER := preload("res://contexts/characters/entity/models/hunter/hunter.glb")
 const HunterMotion := preload("hunter_animation.gd")
 const VULTO_SCALE := 0.94404
+const SLOWEST_RUN := 3.9
+const RUNS_BEFORE_THE_PLAYER := -10
+const SINK_SECONDS := 0.5
+const SINK_DEPTH := 4.2
+const SINK_LEAN := 0.7
 const CLAW_START := [0.0, 22.0, 43.0]
 const CLAW_CONTACT := [13.0, 31.0, 57.0]
 const CLAW_END := [22.0, 43.0, 70.0]
+
+var contact: EntityContact
+var is_rushing := false
 
 var _vulto: Node3D
 var _player: AnimationPlayer
 var _hunter: CharacterBody3D
 var _motion: HunterMotion
+var _hide: HunterHide
 var _using_hunter := false
+var _grip_light := HunterGripLight.new()
+var _sinking_time := -1.0
 
 
 func _ready() -> void:
+	add_child(_grip_light)
+	process_priority = RUNS_BEFORE_THE_PLAYER
 	_vulto = VULTO.instantiate() as Node3D
 	_vulto.rotation.y = PI
 	_vulto.scale = Vector3.ONE * VULTO_SCALE
 	add_child(_vulto)
+	var skeleton := _vulto.get_node("Rig/Skeleton3D") as Skeleton3D
+	skeleton.add_child(EntityGaze.new())
+	EntitySkin.dress(_vulto)
+	EntityEyeGlow.add_to_vulto(skeleton)
 	_player = _vulto.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: StringName in [&"walk", &"run", &"sprint"]:
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_player.play(&"stare")
 	_player.advance(0.0)
+
+
+func _process(_delta: float) -> void:
+	if _using_hunter and visible:
+		_motion.show_gripping_arm()
+		_grip_light.follow(PlayerRig.find(get_tree()))
 
 
 func _make_hunter() -> void:
@@ -36,9 +61,13 @@ func _make_hunter() -> void:
 	var model := HUNTER.instantiate() as Node3D
 	model.name = "Visual"
 	_hunter.add_child(model)
+	EntityEyeGlow.add_to_hunter(model)
 	add_child(_hunter)
+	HunterGripLight.let_hunter_receive_it(model)
+	_hide = HunterHide.new(model)
 	var ignored: Array[RID] = [(get_parent() as CollisionObject3D).get_rid()]
 	_motion = HunterMotion.new(_hunter, get_viewport().get_camera_3d(), ignored)
+	_motion.footstep.connect(footstep.emit)
 	_motion.walk_speed = 3.0
 	_motion.run_speed = 7.4
 	_motion.attack_windup = EntityBrain.WINDUP
@@ -61,11 +90,19 @@ func use_hunter(enabled: bool) -> void:
 		_motion.reset_pose()
 
 
-func update_visual(delta: float, brain: EntityBrain, distance: float, speed: float) -> void:
-	var was_visible := visible
-	visible = brain.mode != EntityState.Mode.VANISHED
-	if not visible:
+func set_staggered(staggered: bool) -> void:
+	if _motion != null:
+		_motion.staggered = staggered
+
+
+func update_visual(delta: float, brain: EntityBrain, speed: float) -> void:
+	var is_present := brain.mode != EntityState.Mode.VANISHED
+	if not is_present:
+		_keep_sinking(delta)
 		return
+	var was_visible := visible and _sinking_time < 0.0
+	_stop_sinking()
+	visible = true
 	if _using_hunter:
 		_hunter.global_basis = Basis.IDENTITY
 		_hunter.velocity = -global_basis.z * speed
@@ -74,8 +111,11 @@ func update_visual(delta: float, brain: EntityBrain, distance: float, speed: flo
 		if not was_visible:
 			_motion.reset_pose()
 		_motion.attack_kind = brain.attack_kind as HunterMotion.Attack
-		_motion.attack_time = brain.attack_time
+		_motion.contact = contact
+		_motion.is_rushing = is_rushing
+		_motion.attack_time = brain.attack_time if contact == null else -1.0
 		_motion.update(delta, speed)
+		_hide.follow_pivots()
 		return
 	if brain.attack_time >= 0.0:
 		if _player.assigned_animation != &"claws":
@@ -99,7 +139,7 @@ func update_visual(delta: float, brain: EntityBrain, distance: float, speed: flo
 		if brain.mode == EntityState.Mode.ATTACK and speed > 5.0:
 			clip = &"sprint"
 			rate = clampf(speed / 7.4, 0.85, 1.4)
-		elif distance < EntityState.ATTACK_TRIGGER_DISTANCE or speed > 3.5:
+		elif speed > SLOWEST_RUN:
 			clip = &"run"
 			rate = clampf(speed / 4.0, 0.8, 1.3)
 		else:
@@ -111,4 +151,28 @@ func update_visual(delta: float, brain: EntityBrain, distance: float, speed: flo
 
 
 func hide_immediately() -> void:
+	_grip_light.visible = false
+	_stop_sinking()
 	visible = false
+
+
+func sink_into_the_ground() -> void:
+	_sinking_time = 0.0
+
+
+func _keep_sinking(delta: float) -> void:
+	if _sinking_time < 0.0:
+		visible = false
+		return
+	_sinking_time += delta
+	var sunk := clampf(_sinking_time / SINK_SECONDS, 0.0, 1.0)
+	position.y = -SINK_DEPTH * sunk * sunk
+	rotation.x = -SINK_LEAN * sunk
+	if sunk >= 1.0:
+		hide_immediately()
+
+
+func _stop_sinking() -> void:
+	_sinking_time = -1.0
+	position.y = 0.0
+	rotation.x = 0.0

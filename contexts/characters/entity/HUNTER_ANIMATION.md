@@ -3,6 +3,83 @@
 O codigo do projeto nao tem comentarios. Estas explicacoes estavam nos arquivos e foram
 guardadas aqui, cada uma ao lado da linha de codigo a que se refere.
 
+## O andar pesado (23/12/2026)
+
+Pedido do dono: "ele anda parece que ta marchando, tem que ser suave o caminhar dele porem pisando
+fundo".
+
+O que dava a cara de marcha:
+
+- O quadril caia 5,6 cm num unico quadro a cada pisada: o pe da frente so passava a limitar a altura
+  no instante em que pousava.
+- A perna esticava (joelho a 1 grau) antes do contato, como passo de ganso.
+- O calcanhar ficava erguido ate 30% do balanco e o tornozelo subia 43 cm.
+- O tronco e os bracos ficavam presos em poses de 11 quadros por segundo.
+- 2,65 passos por segundo, rapido demais para pernas de 1,5 m.
+
+O que cada valor novo faz:
+
+- `WEIGHT`: curva do peso em cada passo (0 = contato). `lowest` e `highest` dizem em que fracao do
+  passo o quadril esta mais baixo e mais alto; cai mais rapido do que sobe. O filtro da altura do
+  quadril atrasa a curva cerca de um decimo de passo, entao o fundo acontece depois do contato.
+  `chest_delay` e o atraso do mergulho do tronco.
+- `WALK.cycle` 3,2 m com `hip_drop` -0,19: a passada longa so cabe na perna com o quadril baixo. Com
+  o quadril alto ela volta a quicar (era o problema dos 2,9 m antigos).
+- `hunch`: curvado tambem andando; antes ele se endireitava ao sair do lugar.
+- `pelvis_roll`, `chest_lag`, `chest_dip`: a bacia cede do lado da perna no ar, e o tronco compensa e
+  mergulha atrasado.
+- `arm_lag`, `forearm_lag`, `right_arm_share`: bracos pendurados que chegam depois da perna; o direito
+  balanca menos, para nao ficar simetrico.
+- `contact_pitch` .10 e `sink`: o pe assenta quase inteiro e afunda 3 cm quando recebe o peso.
+- `pitch_release`, `landing_brake`, `lift_peak`: o calcanhar abaixa logo no inicio do balanco, o pe
+  freia antes de pousar e passa rente ao chao.
+- `RUN_STARTS_ABOVE_WALK`: ate 1,3 vez a velocidade de andar (3,9 m/s, o maximo da perseguicao
+  andando na floresta) ele so anda; antes misturava um pouco da corrida.
+- `RUSH_DROPS_FROM` e `RUSH_IS_DOWN_AT`: na investida (`AllFoursRush`) ele fica de quatro mesmo quando
+  freia para desviar de um tronco. Com os limites da corrida comum ele levantava no meio do caminho.
+
+O que mudou no calculo:
+
+- `HunterFeet._slide_within_reach` mede o alcance pelo tornozelo ja erguido pelo calcanhar. Antes media
+  pelo pe plano e arrastava o pe de apoio uns 15 cm por passo.
+- `HunterFeet._lifted_slack`: o pe no ar tambem limita a altura do quadril, com uma folga que some
+  perto do pouso. E isso que tira o tranco do contato. `LEG_MARGIN` guarda uma sobra de perna.
+- `_trailing_distance`: pe de apoio muito para tras (curva) ergue o calcanhar e depois vai para a ponta,
+  em vez de puxar o quadril para baixo.
+- `HunterGait.turn_rate`: o pouso preve o giro do corpo ate o pe chegar ao chao.
+- `HunterFootPhases.bring_body_into_step`: depois de um passo adiantado, o quadril, o tronco e os bracos
+  voltam a acompanhar o pe de verdade.
+- `HunterFootSlope`: em descida e subida o quadril anda mais baixo, para o pe do lado de baixo alcancar o
+  chao. Na floresta ele caia ate 11 cm num quadro ao descer.
+- `FALL`: velocidade maxima de queda do quadril (m/s), andando e correndo.
+- `foot_in_the_air`: ao parar no meio de um passo, o pe termina de pousar em vez de saltar para o lugar.
+- `HunterStutter`: as poses presas ficam so para parado; andando a pose e continua.
+
+## Juntas (23/12/2026)
+
+O dono viu os bracos "virados pros lados" depois do arremesso. Regra que vale para qualquer pose:
+nenhuma junta depende do quadro anterior, e toda junta tem limite em `HunterJointLimits`.
+
+- `HunterUpperBody` escreve a rotacao inteira do cotovelo. Antes escrevia so o eixo x, e o que o IK
+  deixava nos outros eixos ficava para sempre.
+- `HunterArmSolver` (patas da frente na corrida): o cotovelo e uma dobradica, de 5 a 135 graus, so para
+  a frente. A mao cede quando o alvo fica perto demais. Entre as posicoes possiveis do cotovelo ele
+  escolhe a que torce menos o ombro em relacao ao peito, e gira ate ela aos poucos (`FASTEST_SWIVEL`).
+- A "asa" que saia das costas era o cotovelo dobrado a 170 graus, com o antebraco dentro do braco. Nao
+  era peso de pele: o modelo nao mudou.
+- `HunterFrontPaws`: o balanco da pata e feito no espaco do corpo. No mundo o ponto de partida ficava 2 m
+  para tras e a mao saltava ate 99 cm num quadro. A fase propria alcanca a das patas de tras aos poucos.
+- `HunterFeet._is_supporting`: um pe que ja saiu do chao so pousa no fim do ciclo. Ao frear da corrida o
+  tempo de apoio cresce, e o pe "pousava" de volta no quadro seguinte, 2 m a frente.
+- `HunterFoot.turn_within_reach`: o pe de apoio gira sobre a sola quando o corpo vira mais de 40 graus.
+- `_step_clear_of_other_leg`, `_step_near_the_body` e `legs_crossed`: evitam pernas em X e abertas demais
+  ao desviar de arvore.
+- `TURN`: o corpo visivel gira no maximo 2,5 rad/s, mesmo que a IA mude de rumo na hora (com 1,8 ele andava de lado e arrastava o pe); no contato gira
+  mais rapido, para a mao chegar ao alvo.
+- `HunterHead`: o pescoco gira no maximo 60 graus em relacao ao peito, e o rosto nao troca de lado de
+  uma vez quando o jogador passa por tras.
+- `_needs_footing`: ao surgir, os pes sao plantados ja na direcao certa.
+
 ## hunter_animation.gd (antes de ser dividido)
 
 - `signal footstep`: Animacao procedural do Hunter, separada da IA de hunter.gd, na mesma pasta.  O modelo nao tem esqueleto: sao pecas rigidas presas a pivos. Este script le a velocidade e o estado do corpo e posiciona os pivos a cada quadro. Para mudar a aparencia de um movimento, altere os valores do bloco correspondente (IDLE, WALK, RUN, ATTACK); o codigo abaixo so mistura esses valores.
@@ -19,31 +96,31 @@ guardadas aqui, cada uma ao lado da linha de codigo a que se refere.
 - `"pitch": .25,`: amplitude maxima (rad)
 - `"hold_max": .9,`: quanto tempo a cabeca fica torta (s)
 - `"speed": 30.0,`: rapidez do tranco (1/s)
-- `const STUTTER := {`: Movimento travado so parado, andando e atacando. Na corrida as poses sao continuas.
-- `"step": 1.0 / 11.0,`: intervalo entre poses parado e andando (s)
+- `const STUTTER := {`: Movimento travado so parado. Andando, correndo e golpeando as poses sao continuas.
+- `"step": 1.0 / 11.0,`: intervalo entre poses parado (s)
 - `"attack_step": 1.0 / 22.0,`: no golpe os trancos sao mais rapidos (s)
 - `const SLOW := {"cycle": 1.6, "support": .64, "step_width": .29}`: Passo curto ao arrancar e ao frear, antes de chegar na caminhada plena.
 - `const WALK := {`: Caminhada pesada e ameacadora (velocidade chase_speed).
-- `"cycle": 2.3,`: Com 2,9 m a passada era longa demais para a perna: no apoio duplo o quadril afundava ate 12 cm e ele andava quicando. Com 2,3 m oscila uns 6 cm (25/10/2026). metros percorridos por ciclo completo (dois passos)
-- `"support": .60,`: fracao do ciclo com o pe no chao
-- `"lean": -.02,`: inclinacao do corpo para a frente (rad, negativo = frente)
-- `"pelvis_twist": .05,`: giro do quadril com a perna que avanca (rad)
+- `"cycle": 3.2,`: metros percorridos por ciclo completo (dois passos)
+- `"support": .57,`: fracao do ciclo com o pe no chao
+- `"lean": -.03,`: inclinacao do corpo para a frente (rad, negativo = frente)
+- `"pelvis_twist": .08,`: giro do quadril com a perna que avanca (rad)
 - `"chest_twist": .05,`: giro dos ombros contra o quadril (rad)
-- `"chest_roll": .05,`: ombros balancando de um lado ao outro (rad)
-- `"sway": .07,`: peso indo para cima da perna de apoio (m)
-- `"hip_drop": -.04,`: altura media do quadril (m)
-- `"bob": .035,`: sobe no meio do apoio (positivo) ou no ar (negativo) (m)
-- `"arm_center": .03,`: posicao media do braco (rad, positivo = frente)
-- `"arm_swing": .30,`: amplitude do balanco do braco (rad)
-- `"elbow_bend": .06,`: dobra extra do cotovelo (rad)
-- `"elbow_swing": .24,`: quanto o cotovelo fecha na frente (rad)
-- `"contact_pitch": .28,`: dedos erguidos no contato do calcanhar (rad)
+- `"chest_roll": .06,`: ombros balancando de um lado ao outro (rad)
+- `"sway": .09,`: peso indo para cima da perna de apoio (m)
+- `"hip_drop": -.19,`: altura media do quadril (m)
+- `"bob": .06,`: amplitude da subida e da queda do quadril em cada passo (m)
+- `"arm_center": .05,`: posicao media do braco (rad, positivo = frente)
+- `"arm_swing": .17,`: amplitude do balanco do braco (rad)
+- `"elbow_bend": .14,`: dobra extra do cotovelo (rad)
+- `"elbow_swing": .12,`: quanto o cotovelo fecha na frente (rad)
+- `"contact_pitch": .10,`: dedos erguidos no contato do calcanhar (rad)
 - `"push_pitch": .60,`: calcanhar erguido na saida pelos dedos (rad)
-- `"heel_off": .6,`: fracao do apoio em que o calcanhar comeca a subir
+- `"heel_off": .5,`: fracao do apoio em que o calcanhar comeca a subir
 - `"step_width": .22,`: distancia lateral do pe ao centro (m)
-- `"landing": .42,`: fracao do apoio que fica a frente do quadril
-- `"foot_lift": .10,`: altura do tornozelo no balanco (m)
-- `"lift_peak": .6,`: menor = pe sobe mais cedo no balanco
+- `"landing": .385,`: fracao do apoio que fica a frente do quadril
+- `"foot_lift": .06,`: folga dos dedos sobre o chao no balanco (m)
+- `"lift_peak": 1.2,`: menor = pe sobe mais cedo no balanco
 - `const RUN := {`: Corrida de perseguicao (velocidade run_speed): apoio curto e fase aerea.
 - `const ATTACK := {`: Golpe: cada canal tem o valor no inicio, com o braco armado, ao atravessar e ao recuperar.
 - `"cocked_lead": .18,`: duracao da aceleracao entre armar e o contato (s)
@@ -84,7 +161,6 @@ guardadas aqui, cada uma ao lado da linha de codigo a que se refere.
 - `"hand_lift": .50,`: recolhe a pata da frente antes de estender para o proximo apoio (m)
 - `"reach": .45,`: a pata da frente pousa este tanto a frente do ombro (m)
 - `"paw_pitch": PI * .5,`: pata dianteira aponta para a frente, com garras curvadas para baixo
-- `"paw_retract": .18,`: recolhe a pata para tras na primeira metade do balanco (m)
 - `"spine_flex": .10,`: coluna dobrando e esticando a cada passada (rad)
 - `"blend_rate": 5.0,`: rapidez para cair de quatro e levantar (1/s)
 - `const WRIST_FROM_ELBOW := Vector3(.11, -.76, .09)`: Pulso em relacao ao cotovelo, no espaco do cotovelo, em repouso (direito; o esquerdo e espelhado).
@@ -100,10 +176,10 @@ guardadas aqui, cada uma ao lado da linha de codigo a que se refere.
 - `model.rotation = Vector3(`: O quadril inicia o golpe; os ombros completam o giro acima dele.
 - `var idle := 1.0 - movement_blend`: O peso cai sobre a perna de apoio a cada passo.
 - `var support_height := _support_height(support_ratio)`: O quadril nunca sobe alem do alcance da perna de apoio: evita deslizamento.
-- `model.position.y = maxf(`: Limite do agachamento: antes ia ate -0,45 m para alcancar um pe de apoio que ficou longe numa virada; agora o pe escorrega um pouco em direcao ao corpo (_foot_target) em vez disso.
+- `model.position.y = maxf(`: Limite do agachamento: antes ia ate -0,45 m para alcancar um pe de apoio que ficou longe numa virada; agora o pe escorrega um pouco em direcao ao corpo (_slide_within_reach). O quadril tambem nao cai mais rapido que `FALL`.
 - `var breath := sin(time * IDLE.breath_rate) * IDLE.breath * (1.0 - movement_blend)`: Ombros giram contra o quadril e balancam de um lado ao outro; o tronco recua ao levar dano.
 - `for index in range(2):`: Bracos soltos e rentes ao corpo, contrarios a perna que avanca: o ombro puxa, o antebraco chega atrasado, o cotovelo fecha na frente e a mao cruza um pouco para dentro.
-- `var continuous := 1.0 if state == State.ATTACK else smoothstep(0.0, .55, run_blend)`: A transicao acompanha a velocidade, sem saltar entre a pose presa e a corrida. Corrida e golpe evoluem continuamente; repouso e caminhada preservam os trancos.
+- `var continuous := ...` (HunterStutter): A transicao acompanha a velocidade, sem saltar entre a pose presa e a continua. Andar, correr e golpear evoluem continuamente; so o repouso preserva os trancos.
 - `var point := (`: Direcao no espaco do corpo: a cabeca compensa curvas e a inclinacao da corrida.
 - `arm_ik_previous.clear()`: Volta a pose de repouso, de pe e virado para facing; usado quando o Hunter reaparece.
 - `return lerpf(WALK[key], RUN[key], run_blend)`: Valor da caminhada misturado com o da corrida conforme a velocidade.
@@ -114,13 +190,13 @@ guardadas aqui, cada uma ao lado da linha de codigo a que se refere.
 - `if (`: Andando em curva, o pe de apoio ficava longe do quadril (mais de ~0,8 m a perna nao alcanca) e o quadril afundava ate 45 cm para chegar nele, como um agachamento. Com o outro pe no chao, ele ja comeca a passada com esse pe, um pouco antes da hora, como uma pessoa faria.
 - `if (`: Um apoio nao pode prender a perna atras do corpo numa meia-volta. Reposiciona um pe de cada vez, levantando-o, em vez de arrastar a sola ou teleportar. So parado ou quase: andando e correndo a propria passada recoloca o pe no rumo novo, e cada reposicionamento quebrava a alternancia das pernas (46 em 40 s correndo, os "pulinhos"). E so com o outro pe no chao: com o outro no ar, os dois saiam do chao juntos (pulinho no giro).
 - `var base := gait_phase / TAU + index * .5`: Pousa ja alternado com o outro pe (meio ciclo) quando isso cai no apoio; senao recomeca o apoio do zero e _realinhar() corrige aos poucos. Antes recomecava sempre do zero e as pernas podiam ficar juntas.
-- `var contact_pitch := _gait(&"contact_pitch") * movement_blend`: Andando o calcanhar toca primeiro; correndo o pe chega quase plano. Saida sempre pelos dedos.
+- `var contact_pitch := ...`: Andando o pe assenta quase inteiro, com o calcanhar um pouco antes; saida sempre pelos dedos.
 - `if turn < .25:`: Ajuste pequeno pelo tornozelo; uma rotacao maior exige o passo acima.
 - `if state_of_foot.swing:`: Enquanto o outro pe e reposicionado, este fica plantado (nao comeca a passada).
 - `var hip: Vector3 = (`: Fora do alcance da perna com o quadril no limite (virada, freada), o pe de apoio escorrega em direcao ao corpo, como quem gira sobre a sola, em vez de o quadril afundar.
 - `var prediction := body.global_position + yaw_basis * Vector3(side, BODY.ankle_height, 0)`: O pe pousa a frente do quadril e a maior parte do apoio fica atras.
 - `target = (state_of_foot.from as Vector3).lerp(`: Correndo, desacelera o pe antes de pousar e acelera ao sair, sem travar a perna.
-- `var lift := sin(pow(progress, _gait(&"lift_peak")) * PI)`: Andando o pe passa rente ao chao; correndo o tornozelo sobe cedo, dobrando o joelho.
+- `var lift := sin(pow(progress, _gait.value(&"lift_peak")) * PI)`: Andando o pe passa rente ao chao; correndo o tornozelo sobe cedo, dobrando o joelho. O quadrado arredonda o arco.
 - `target.y += lerpf(lift, lift * lift, run_blend) * _gait(&"foot_lift") * movement_blend`: O arco arredondado devolve o pe ao apoio sem uma pancada vertical na IK.
 - `if foot_pitch > 0.0:`: Rolamento do pe: gira sobre o calcanhar no contato e sobre a planta na impulsao.
 - `func _realinhar(index: int, phase: float, support: float, delta: float) -> void:`: Depois de reposicionar um pe numa virada, os dois podiam ficar com a mesma fase e ele andava com as pernas juntas, aos pulos. Com o pe apoiado (parado no chao, entao nao aparece), a fase dele vai voltando aos poucos a meio ciclo da do outro pe; longe das bordas do apoio, para nao virar balanco.

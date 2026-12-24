@@ -1,9 +1,10 @@
 extends RefCounted
 
 const WALK := 3.0
-const RUN := 7.4
 const CATCH_UP := 0.22
 const TURN_LIMIT := 1.75
+
+var chase_speed := 7.4
 
 var _detour_time := 0.0
 var _detour := Vector3.ZERO
@@ -26,13 +27,15 @@ func step(
 	var charging := brain.mode == EntityState.Mode.ATTACK
 	if charging:
 		if distance > 3.0:
-			var lead := offset + drift * clampf(distance / RUN, 0.0, 1.0)
+			var lead := offset + drift * clampf(distance / chase_speed, 0.0, 1.0)
 			if lead.length() > 0.5:
 				direction = lead.normalized()
-		speed = RUN * (1.0 + CATCH_UP * clampf((distance - 6.0) / 12.0, 0.0, 1.0))
+		speed = chase_speed * (1.0 + CATCH_UP * clampf((distance - 6.0) / 12.0, 0.0, 1.0))
 		speed *= clampf((distance - 1.1) / 1.65, 0.0, 1.0)
 	elif brain.mode == EntityState.Mode.STALK:
 		speed = WALK
+	if brain.rest_time > 0.0:
+		speed = 0.0
 	var horizontal := Vector3(body.velocity.x, 0, body.velocity.z)
 	var desired := Vector3.ZERO
 	var turn := 5.0
@@ -57,7 +60,8 @@ func step(
 				direction = heading
 			else:
 				var limit := (
-					lerpf(6.0, 4.0, clampf((moving - WALK) / (RUN - WALK), 0.0, 1.0)) * delta
+					lerpf(6.0, 4.0, clampf((moving - WALK) / (chase_speed - WALK), 0.0, 1.0))
+					* delta
 				)
 				var angle := heading.signed_angle_to(direction, Vector3.UP)
 				direction = heading.rotated(Vector3.UP, clampf(angle, -limit, limit))

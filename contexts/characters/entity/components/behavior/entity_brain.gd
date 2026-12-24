@@ -19,6 +19,7 @@ var attack_kind := 0
 var behind := false
 var ambush := false
 var relentless := false
+var rest_time := 0.0
 var _cooldown := 0.0
 var _sequence := 0
 var _lost_time := 0.0
@@ -58,6 +59,9 @@ func advance(
 			mode_timer = 2.0
 	if mode != EntityState.Mode.ATTACK:
 		return
+	if rest_time > 0.0:
+		rest_time -= delta
+		return
 	_lost_time = _lost_time + delta if distance > CHASE_LOST else 0.0
 	if attack_time < 0.0:
 		if _lost_time >= 2.0 or (mode_timer <= 0.0 and not relentless and distance > 3.5):
@@ -87,6 +91,19 @@ func _charge() -> void:
 	triggered_glitch_flash = true
 
 
+func rest(seconds: float) -> void:
+	if mode != EntityState.Mode.ATTACK:
+		return
+	triggered_attack_strike = false
+	attack_time = -1.0
+	rest_time = seconds
+
+
+func provoke() -> void:
+	if mode == EntityState.Mode.STARE or mode == EntityState.Mode.STALK:
+		_charge()
+
+
 func react_to_hit(random: RandomNumberGenerator) -> void:
 	if mode != EntityState.Mode.VANISHED:
 		disappear(
@@ -100,6 +117,7 @@ func disappear(seconds: float) -> void:
 	mode_timer = seconds
 	attack_time = -1.0
 	_cooldown = 0.0
+	rest_time = 0.0
 	_lost_time = 0.0
 	relentless = false
 	watched_seconds = 0.0
