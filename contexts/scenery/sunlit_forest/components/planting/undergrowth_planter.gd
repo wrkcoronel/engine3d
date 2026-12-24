@@ -2,11 +2,13 @@ class_name UndergrowthPlanter
 extends Node3D
 
 const CELL_SIZE := 7.0
+const COVER_GROUP := "plant_cover"
 
 var _library: PlantLibrary
 var _terrain: SunlitTerrain
 var _random := RandomNumberGenerator.new()
 var _counts := {}
+var _cover := PlantCover.new()
 var _solid_props := SolidProps.new()
 var _streamer := PlantStreamer.new()
 
@@ -15,6 +17,7 @@ func setup(library: PlantLibrary, terrain: SunlitTerrain, random_seed: int) -> v
 	_library = library
 	_terrain = terrain
 	_random.seed = random_seed
+	add_to_group(COVER_GROUP)
 	_solid_props.name = "SolidProps"
 	add_child(_solid_props)
 	_streamer.name = "Streamer"
@@ -25,12 +28,19 @@ func count_of(label: String) -> int:
 	return _counts.get(label, 0) as int
 
 
+func hides(place: Vector3) -> bool:
+	var local_place := to_local(place)
+	return _cover.hides(Vector2(local_place.x, local_place.z))
+
+
 func streamer() -> PlantStreamer:
 	return _streamer
 
 
 func plant(kind: PlantKind, points: PackedVector2Array) -> void:
 	_counts[kind.label] = points.size()
+	if kind.hides_things:
+		_cover.add_points(points)
 	var cells := ForestScatter.group_by_cell(points, CELL_SIZE)
 	for cell_value: Variant in cells:
 		var cell := cell_value as Vector2i

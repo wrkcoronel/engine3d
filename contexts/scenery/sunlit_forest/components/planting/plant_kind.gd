@@ -24,6 +24,7 @@ var casts_shadow := true
 var mid_casts_shadow := false
 var follows_slope := false
 var is_solid := false
+var hides_things := false
 
 
 func _init(plant_label: String, near: Array[String], mid: Array[String]) -> void:
@@ -79,6 +80,11 @@ func as_ground_cover() -> PlantKind:
 	casts_shadow = false
 	follows_slope = true
 	sink_depth = 0.03
+	return self
+
+
+func as_hiding_place() -> PlantKind:
+	hides_things = true
 	return self
 
 

@@ -11,9 +11,12 @@ uniform float mip_boost = 0.13;
 uniform float leaf_roughness = 0.55;
 uniform float leaf_gloss = 0.2;
 uniform float warmth = 1.0;
+uniform float gone_within = 0.4;
+uniform float whole_beyond = 0.75;
 
 varying float crown_shade;
 varying float plant_variation;
+varying float distance_to_player;
 
 float hash(vec2 cell) {
 	return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
@@ -29,6 +32,8 @@ void vertex() {
 	float freedom = smoothstep(0.0, 1.0, VERTEX.y);
 	VERTEX.x += breeze * sway_size * freedom;
 	VERTEX.z += breeze * sway_size * 0.6 * freedom;
+	vec3 swayed_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	distance_to_player = distance(swayed_position, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
 }
 
 float alpha_with_mip_boost(float alpha, vec2 texel_position) {
@@ -38,7 +43,15 @@ float alpha_with_mip_boost(float alpha, vec2 texel_position) {
 	return alpha * (1.0 + mip * mip_boost);
 }
 
+float scattered_threshold(vec2 pixel) {
+	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
+}
+
 void fragment() {
+	float presence = smoothstep(gone_within, whole_beyond, distance_to_player);
+	if (presence < 1.0 && presence <= scattered_threshold(FRAGCOORD.xy)) {
+		discard;
+	}
 	vec4 leaf = texture(leaf_color, UV);
 	vec2 texel_position = UV * vec2(textureSize(leaf_color, 0));
 	float alpha = alpha_with_mip_boost(leaf.a, texel_position);
