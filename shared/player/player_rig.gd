@@ -11,6 +11,9 @@ var lean_distance := 0.0
 var lean := 0.0
 var look_sensitivity_scale := 1.0
 var is_sprinting := false
+var fear := 0.0
+var missing_weapons := 0
+var captivity := PlayerCaptivity.new()
 
 
 static func find(tree: SceneTree) -> PlayerRig:
