@@ -112,6 +112,19 @@ func test_entity_kind_switches_between_vulto_and_hunter() -> void:
 	menu.close_menu()
 
 
+func test_restart_button_asks_for_a_new_game_and_unpauses() -> void:
+	var game := await _spawn_game()
+	var menu := game.get_node("PauseMenu") as PauseMenu
+	var requests: Array[bool] = []
+	menu.restart_requested.connect(func() -> void: requests.append(true))
+	menu.open_menu()
+	assert_true(_is_button_visible(menu, "Reiniciar o jogo"), "opcao aparece na pausa")
+	_press_button(menu, "Reiniciar o jogo")
+	assert_eq(requests.size(), 1, "pede para recomecar")
+	assert_true(not menu.is_open(), "fecha o menu")
+	assert_true(not tree.paused, "nao recomeca pausado")
+
+
 func test_menu_without_entity_options_hides_the_world_tab() -> void:
 	var menu := (load(MENU_SCENE) as PackedScene).instantiate() as PauseMenu
 	menu.has_entity_options = false
@@ -132,3 +145,10 @@ func _is_button_visible(menu: PauseMenu, text: String) -> bool:
 		if button.text == text:
 			return button.is_visible_in_tree()
 	return false
+
+
+func _press_button(menu: PauseMenu, text: String) -> void:
+	for node: Node in menu.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button.text == text:
+			button.pressed.emit()

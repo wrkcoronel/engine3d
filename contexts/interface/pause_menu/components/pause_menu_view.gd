@@ -3,6 +3,7 @@ extends Control
 
 signal play_requested
 signal settings_toggled
+signal restart_pressed
 signal quit_requested
 signal window_mode_stepped(delta: int)
 signal language_stepped(delta: int)
@@ -13,6 +14,7 @@ const MARGIN_HORIZONTAL := 96
 const MARGIN_TOP := 64
 const FOOTER_HEIGHT := 54.0
 const DEFAULT_PAUSE_HINT := "Sair do menu de pausa e voltar para o jogo."
+const RESTART_HINT := "Começar o jogo de novo, desde a viagem de carro."
 const ENTITY_SETTINGS_HINT := "Ajuste a tela, o idioma e a entidade."
 const BASIC_SETTINGS_HINT := "Ajuste a tela e o idioma."
 const ENTITY_SETTINGS_BUTTON_HINT := "Abrir opções de tela, idioma e entidade."
@@ -146,6 +148,7 @@ func _build_pause_page(parent: VBoxContainer) -> void:
 	if has_entity_options:
 		settings_button_hint = ENTITY_SETTINGS_BUTTON_HINT
 	_add_menu_button(_pause_page, "Configurações", settings_button_hint, _on_settings_pressed)
+	_add_menu_button(_pause_page, "Reiniciar o jogo", RESTART_HINT, restart_pressed.emit)
 	_add_menu_button(_pause_page, "Sair", "Fechar o jogo.", _on_quit_pressed)
 
 

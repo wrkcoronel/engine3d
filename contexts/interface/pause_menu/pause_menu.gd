@@ -1,6 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
 
+signal restart_requested
+
 const MENU_LAYER := 20
 
 @export var has_entity_options := true
@@ -70,6 +72,14 @@ func close_menu() -> void:
 	_view.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func restart_game() -> void:
+	close_menu()
+	restart_requested.emit()
+	if get_tree().current_scene == null:
+		return
+	get_tree().reload_current_scene()
 
 
 func is_open() -> bool:
@@ -145,6 +155,7 @@ func toggle_entity_enabled() -> void:
 func _connect_view() -> void:
 	_view.play_requested.connect(close_menu)
 	_view.settings_toggled.connect(toggle_settings)
+	_view.restart_pressed.connect(restart_game)
 	_view.quit_requested.connect(_quit_game)
 	_view.window_mode_stepped.connect(step_window_mode)
 	_view.language_stepped.connect(step_language)
