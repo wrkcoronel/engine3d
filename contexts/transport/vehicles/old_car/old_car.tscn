@@ -1,0 +1,152 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://contexts/transport/vehicles/old_car/old_car.gd" id="1_old_car"]
+[ext_resource type="PackedScene" path="res://contexts/transport/vehicles/old_car/models/old_car.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://contexts/transport/vehicles/ui/speedometer.tscn" id="3_speedo"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/old_car/components/cabin/old_car_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/visual/car_tire_fx.gd" id="5_tire_fx"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/old_car/components/visual/old_car_lights.gd" id="6_lights"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/suspension/car_suspension.gd" id="7_suspension"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/driving/car_tires.gd" id="8_tires"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/visual/car_wheels.gd" id="9_wheels"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/components/driving/car_engine.gd" id="10_engine"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/old_car/components/cabin/old_car_cabin.gd" id="11_cabin"]
+[ext_resource type="Script" path="res://contexts/transport/vehicles/old_car/components/cabin/old_car_driver_arms.gd" id="12_arms"]
+[ext_resource type="PackedScene" path="res://contexts/characters/player/arms/models/player_arms.glb" id="13_arms_model"]
+
+[sub_resource type="PhysicsMaterial" id="body_material"]
+friction = 0.4
+
+[sub_resource type="BoxShape3D" id="hood_shape"]
+size = Vector3(1.74, 0.55, 1.25)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(1.74, 0.6, 2.32)
+
+[sub_resource type="BoxShape3D" id="trunk_shape"]
+size = Vector3(1.72, 0.6, 1.05)
+
+[sub_resource type="BoxShape3D" id="cabin_shape"]
+size = Vector3(1.36, 0.26, 1.65)
+
+[sub_resource type="BoxShape3D" id="roof_shape"]
+size = Vector3(1.24, 0.2, 1.23)
+
+[node name="OldCar" type="RigidBody3D" groups=["vehicles"]]
+collision_layer = 1
+collision_mask = 1
+mass = 1080.0
+inertia = Vector3(1900, 1950, 480)
+physics_material_override = SubResource("body_material")
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.46, -0.08)
+linear_damp_mode = 1
+can_sleep = false
+continuous_cd = true
+script = ExtResource("1_old_car")
+max_speed = 26.0
+braking = 7.5
+max_steer_angle_deg = 31.0
+steer_response = 2.3
+steer_return = 3.6
+air_drag = 1.35
+shows_speedometer = false
+
+[node name="HoodCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.595, -1.545)
+shape = SubResource("hood_shape")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0.24)
+shape = SubResource("body_shape")
+
+[node name="TrunkCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 1.925)
+shape = SubResource("trunk_shape")
+
+[node name="CabinCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.275)
+shape = SubResource("cabin_shape")
+
+[node name="RoofCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0.285)
+shape = SubResource("roof_shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+
+[node name="DriverArms" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 1.14, 0.3)
+visible = false
+script = ExtResource("12_arms")
+
+[node name="Model" parent="Visual/DriverArms" instance=ExtResource("13_arms_model")]
+
+[node name="PanelLight" type="OmniLight3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.86, 0.04)
+visible = false
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.18
+light_specular = 0.2
+light_cull_mask = 4
+omni_range = 1.5
+
+[node name="Speedometer" parent="." instance=ExtResource("3_speedo")]
+visible = false
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 1.14, 0.3)
+fov = 65.0
+near = 0.05
+script = ExtResource("4_cam")
+shake_max_offset = 0.05
+shake_max_roll_deg = 2.5
+
+[node name="TireFx" type="Node" parent="."]
+script = ExtResource("5_tire_fx")
+exhaust_anchor = Vector3(0.475, 0.25, 2.5)
+
+[node name="Lights" type="Node" parent="."]
+script = ExtResource("6_lights")
+
+[node name="Suspension" type="Node" parent="."]
+script = ExtResource("7_suspension")
+wheel_radius = 0.315
+half_width = 0.715
+half_wheelbase = 1.32
+mount_height = 0.626
+stiffness = 19000.0
+damping = 1700.0
+anti_roll_stiffness = 6000.0
+
+[node name="Tires" type="Node" parent="."]
+script = ExtResource("8_tires")
+peak_friction = 0.9
+sliding_friction = 0.65
+cornering_per_radian = 6.5
+
+[node name="Wheels" type="Node" parent="."]
+script = ExtResource("9_wheels")
+wheel_radius = 0.315
+
+[node name="Engine" type="Node" parent="."]
+script = ExtResource("10_engine")
+max_torque = 98.0
+idle_rpm = 800.0
+peak_torque_rpm = 2600.0
+redline_rpm = 4800.0
+launch_rpm = 1500.0
+gear_ratios = Array[float]([3.6, 2.2, 1.5, 1.0])
+reverse_ratio = 3.6
+final_drive = 4.1
+drivetrain_efficiency = 0.85
+shift_up_rpm = 4300.0
+shift_down_rpm = 1900.0
+shift_time = 0.5
+engine_brake_torque = 28.0
+wheel_radius = 0.315
+manual = true
+
+[node name="Cabin" type="Node" parent="."]
+script = ExtResource("11_cabin")
