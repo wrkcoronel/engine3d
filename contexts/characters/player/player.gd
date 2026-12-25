@@ -46,7 +46,7 @@ func _ready() -> void:
 	_head.bind(_rig)
 	_mouse_look.bind(self, _head, _rig)
 	_water.setup_overlay(self)
-	_body_fall.bind(_rig.captivity)
+	_body_fall.bind(self, _rig.captivity)
 
 
 func _unhandled_input(event: InputEvent) -> void:

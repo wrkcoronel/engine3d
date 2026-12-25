@@ -10,7 +10,7 @@ var view_end := 0.0
 var casts_shadow := false
 var layers := 1
 
-var _node: MultiMeshInstance3D
+var _node: Node3D
 
 
 func is_shown() -> bool:
@@ -36,16 +36,17 @@ func show_in(parent: Node3D) -> void:
 	multimesh.instance_count = placements.size()
 	for index: int in placements.size():
 		multimesh.set_instance_transform(index, placements[index])
-	_node = MultiMeshInstance3D.new()
-	_node.multimesh = multimesh
-	_node.position = origin
-	_node.custom_aabb = bounds
-	_node.visibility_range_begin = view_begin
-	_node.visibility_range_end = view_end
-	_node.layers = layers
+	var plants := MultiMeshInstance3D.new()
+	plants.multimesh = multimesh
+	plants.position = origin
+	plants.custom_aabb = bounds
+	plants.visibility_range_begin = view_begin
+	plants.visibility_range_end = view_end
+	plants.layers = layers
 	if not casts_shadow:
-		_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(_node)
+		plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(plants)
+	_node = plants
 
 
 func remove() -> void:

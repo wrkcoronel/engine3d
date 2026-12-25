@@ -1,13 +1,19 @@
 extends Node3D
 
-const START_DISTANCE := 101.0
+const START_DISTANCE := 288.5
 const SHADOW_ATLAS_SIZE := 4096
 const RENDER_SCALE := 0.77
 const UPSCALE_SHARPNESS := 0.4
 const CAMERA_FIELD_OF_VIEW := 65.0
 const QUIET_START_SECONDS := 12.0
-const TRAIL_LAMP_DISTANCES: Array[float] = [127.0, 150.0, 173.0]
+const TRAIL_LAMP_DISTANCES: Array[float] = [314.5, 337.5, 360.5]
 const TRAIL_LAMP_SIDE := 2.1
+const DUSK_SCENE := preload("res://contexts/scenery/sunlit_forest/dusk_atmosphere.tscn")
+
+static var _opening_was_seen := false
+
+var _dusk: Node3D
+var _night_environment: Environment
 
 @onready var _forest: SunlitForest = $SunlitForest
 @onready var _campfire: Node3D = $Campfire
@@ -15,6 +21,9 @@ const TRAIL_LAMP_SIDE := 2.1
 @onready var _player: CharacterBody3D = $Player
 @onready var _entity: SpectralEntity = $Entity
 @onready var _camera: Camera3D = $Player/Head/Camera
+@onready var _opening: OpeningDrive = $Opening
+@onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _night: WorldEnvironment = $Atmosphere/WorldEnvironment
 
 
 func _ready() -> void:
@@ -22,10 +31,45 @@ func _ready() -> void:
 	_open_the_street()
 	_player.global_transform = _forest.standing_transform(START_DISTANCE)
 	_player.reset_physics_interpolation()
-	_entity.change_region(_forest.walkable_area(), _forest.ground_height_at, QUIET_START_SECONDS)
+	_wake_the_hunter()
 	_camera.fov = CAMERA_FIELD_OF_VIEW
 	_raise_image_quality()
 	MuzzleSmoke.set_glow_strength(0.0)
+	var road := _forest.road()
+	_opening.park(road, OpeningRoute.new(road, _forest.trail(), _forest.ground_height_at))
+	_pause_menu.restart_requested.connect(_forget_the_opening)
+	if _is_the_game_itself() and not _opening_was_seen:
+		play_opening()
+
+
+func play_opening() -> void:
+	_opening_was_seen = true
+	_entity.set_entity_enabled(false)
+	_night_environment = _night.environment
+	_night.environment = null
+	_dusk = DUSK_SCENE.instantiate() as Node3D
+	add_child(_dusk)
+	_opening.left_the_car.connect(_start_the_night, CONNECT_ONE_SHOT)
+	_opening.start(PlayerRig.find(get_tree()))
+
+
+func _forget_the_opening() -> void:
+	_opening_was_seen = false
+
+
+func _is_the_game_itself() -> bool:
+	return get_tree().current_scene == self
+
+
+func _start_the_night() -> void:
+	_dusk.free()
+	_night.environment = _night_environment
+	_entity.set_entity_enabled(true)
+	_wake_the_hunter()
+
+
+func _wake_the_hunter() -> void:
+	_entity.change_region(_forest.walkable_area(), _forest.ground_height_at, QUIET_START_SECONDS)
 
 
 func _open_the_street() -> void:

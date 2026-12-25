@@ -65,6 +65,7 @@ func switch_to(index: int) -> void:
 	if plan == GunHolster.SwitchPlan.DRAW_AGAIN:
 		holster.pending_index = GunHolster.NO_WEAPON
 		holster.holstered = false
+		hand.magazine.visible = true
 		return
 	put_away_weapon()
 	holster.pending_index = index
@@ -76,9 +77,8 @@ func put_away_weapon() -> void:
 	if holster.holstered:
 		return
 	_sounds.switch.play()
-	if _reloader.reloading:
-		_sounds.reload.stop()
-		_reloader.cancel()
+	if _reloader.has_busy_hands():
+		_reloader.put_aside()
 	_check.cancel()
 	holster.holstered = true
 
@@ -98,6 +98,8 @@ func take_from_ground(index: int) -> void:
 
 
 func finish_pending() -> void:
+	if not hand.model.visible:
+		hand.magazine.visible = true
 	if not holster.has_pending():
 		return
 	if not holster.is_away():

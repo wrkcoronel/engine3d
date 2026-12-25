@@ -1,7 +1,7 @@
 extends TestCase
 
 const FOREST_SCENE := "res://app/forest_walk/forest_walk.tscn"
-const PLACE_ON_TRAIL := 150.0
+const PLACE_ON_TRAIL := 337.5
 const LONGEST_WAIT := 1200
 const FRAMES_TO_GAIN_SPEED := 60
 const FRAMES_UNDER_FIRE := 90

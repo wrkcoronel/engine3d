@@ -25,10 +25,16 @@ static func hide_player(rig: PlayerRig) -> void:
 
 
 static func place_player_beside(rig: PlayerRig, car_transform: Transform3D) -> void:
-	var body := rig.body
 	var left_side := -car_transform.basis.x * EXIT_SIDE_DISTANCE
-	body.global_position = car_transform.origin + left_side + Vector3.UP * EXIT_LIFT
-	body.rotation.y = car_transform.basis.get_euler().y
+	var place := car_transform
+	place.origin += left_side + Vector3.UP * EXIT_LIFT
+	stand_player_at(rig, place)
+
+
+static func stand_player_at(rig: PlayerRig, place: Transform3D) -> void:
+	var body := rig.body
+	body.global_position = place.origin
+	body.rotation.y = place.basis.get_euler().y
 	body.velocity = Vector3.ZERO
 	body.process_mode = Node.PROCESS_MODE_INHERIT
 	body.visible = true

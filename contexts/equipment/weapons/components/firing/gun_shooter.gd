@@ -8,14 +8,20 @@ extends Node
 
 
 func fire_pellet(
-	cam: Camera3D, muzzle: Node3D, barrel_basis: Basis, aimed: bool, stats: WeaponStats
+	cam: Camera3D,
+	muzzle: Node3D,
+	barrel_basis: Basis,
+	aimed: bool,
+	stats: WeaponStats,
+	sights_shift := Transform3D.IDENTITY
 ) -> void:
 	var origin := muzzle.global_position
 	var aim_basis := barrel_basis
 	var spread := stats.spread_hip
 	if aimed:
-		origin = cam.global_position
-		aim_basis = cam.global_basis
+		var sights := cam.global_transform * sights_shift
+		origin = sights.origin
+		aim_basis = sights.basis
 		spread = stats.spread_aimed
 	var direction := WeaponSpread.random_direction(aim_basis, spread)
 	var hit := _cast(cam.get_world_3d(), origin, direction)

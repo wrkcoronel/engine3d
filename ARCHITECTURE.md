@@ -12,27 +12,35 @@ documento explica o resto: onde cada coisa mora e por que.
 app/            monta os contextos em cenas jogaveis
   forest_walk/    CENA PRINCIPAL: floresta de noite com fogueira, jogador com as armas guardadas e lanterna (F),
                   o Hunter cacando e, no fim da trilha, uma rua com postes de luz amarela
+    opening/        cena sem controle do jogador: no fim da tarde o carro velho ferve e para no
+                    acostamento; o motorista desce, olha a fumaca e vira noite (opening_drive orquestra)
+      components/     opening_route (caminho ate o acostamento), opening_autopilot (dirige),
+                      engine_trouble (fumaca, motor fraco e parada), opening_curtain (escurecer e avisos), opening_sounds
+      sounds/         sons sinteticos feitos por tools/opening/build_car_sounds.py
 
 contexts/
   scenery/
-    sunlit_forest/  floresta de dia (180 x 250 m) com sol baixo entre as arvores e uma trilha
+    sunlit_forest/  floresta de dia (250 x 350 m) com sol baixo entre as arvores e uma trilha
       sunlit_forest.gd        orquestra: chao, arvores, mato e limite do mapa
       sunlit_atmosphere.tscn  de dia: sol, ceu, nevoa, cores e vinheta
+      dusk_atmosphere.tscn    fim de tarde: a luz da abertura do forest_walk
       moonlit_atmosphere.tscn de noite: lua, estrelas e nevoa azulada
       pitch_dark_atmosphere.tscn breu total, so a lanterna ilumina (a que o forest_walk usa,
                               com night_foliage: folhas mais cinzas e brilhantes)
       components/ground/      sunlit_trail (curva da trilha), forest_terrain (morros e clareira),
                               sunlit_terrain (soma a trilha, a rua e a borda), forest_road (aplaina o
-                              chao da rua e tira as plantas de cima dela), forest_floor (malha e
+                              chao da rua e tira as plantas de cima dela), road_shoulder (acostamento livre
+                              antes da trilha, onde o carro para), forest_floor (malha e
                               colisao, um ponto por metro), sunlit_ground (material do chao)
       components/planting/    plant_catalog (o que plantar, quanto e ate onde se ve), plant_kind,
                               plant_scatter e forest_scatter (onde), sun_gaps (tira a arvore que taparia o sol da
                               trilha), plant_library e plant_materials (malhas e materiais),
-                              tree_planter (3 niveis de detalhe por arvore; a sombra usa a malha
-                              leve), undergrowth_planter (mato em celulas de 7 m), plant_cover
+                              tree_planter e planted_tree (3 niveis de detalhe por arvore; a sombra
+                              usa a malha leve), undergrowth_planter (mato em celulas de 7 m), plant_cover
                               (diz se um ponto fica escondido no mato),
-                              plant_streamer (so carrega as celulas perto do jogador: cada uma ocupa
-                              no minimo 64 KB na placa de video, entao milhares delas pesam muito)
+                              plant_streamer (so monta as arvores e celulas perto do jogador: cada uma ocupa
+                              no minimo 64 KB na placa de video, entao milhares delas pesam muito),
+                              road_blocks (arvore e troncos caidos que fecham as pontas da rua)
       models/, textures/      plantas escaneadas do Poly Haven (CC0), reduzidas pelos scripts de
                               tools/sunlit_forest/
     campfire/       fogueira pequena e realista, numa clareira ao lado da trilha da sunlit_forest
@@ -95,7 +103,8 @@ contexts/
                         aparecem de longe), entity_gaze (a cabeca do Vulto segue o jogador)
         effects/        entity_audio (rosnado, pisadas e o susto da aparicao, so gravacoes). Os sons de
                         passos, queda, floresta e fogueira (CC0, OpenGameArt) sao refeitos por
-                        tools/sounds/build_game_sounds.py. O chao no grupo chao_duro soa como asfalto
+                        tools/sounds/build_game_sounds.py; a queda (folhagem no mato, pancada seca
+                        no asfalto) e montada por tools/sounds/build_body_fall.py. O chao no grupo chao_duro soa como asfalto
   interface/bodycam/  filtro de bodycam (olho-de-peixe, granulado, vinheta, aberracao, reusa o
                     shared/camera/camcorder_look), HUD so com o que a camera mostra (REC, tempo,
                     data, bateria)
@@ -113,13 +122,21 @@ contexts/
         arsenal/        stats e catalogo das armas, municao, troca de arma (1-4, roda, Q), teclas
         pose/           wall_avoid, cover_peek, aim, sway, recoil, sprint, holster (coldre/costas),
                         sight (mira pelas miras da arma), pose_builder, fear_tremble (treme com
-                        PlayerRig.fear, menos ao mirar), captive_drop (a arma abaixa quando ele agarra)
+                        PlayerRig.fear, tambem ao mirar, e o tiro
+                        segue a mira tremida; na luneta treme a camera), captive_drop (a arma abaixa quando ele agarra)
         hands/          onde cada mao pega em cada arma (nos Pega* das cenas) e o que ela faz ao
                         recarregar, conferir e bombear; publica no held_item_anchor
         firing/         gatilho (semi e automatico), dispersao, dano por distancia, tiro (raio),
                         clarao, rastro, estojo ejetado, sons, e gun_firing (o disparo: quando pode atirar,
                         gatilho seco, interromper recarga ou conferencia para atirar)
-        reload/         recarga de pente e da Boito cartucho por cartucho
+        discard/        o que cai no chao, pente ou estojo: falling_prop acha o chao e deita o objeto,
+                        tumbling_body faz a conta da queda e da quicada, discard_pile limita quantos
+        reload/         recarga de pente: o velho e jogado fora e cai (magazine_thrower, no maximo
+                        cinco no chao), a mao busca o novo fora da tela (magazine_path) e encaixa.
+                        magazine_handling guarda os tempos de cada arma. A Boito busca cada cartucho
+                        fora da tela. Com medo (reload_fumble) demora mais e erra o encaixe, sem gastar
+                        municao. Interrompida depois de jogar o pente: para atirar, encaixa correndo;
+                        ao guardar ou ser agarrado, o novo cai e a municao continua a mesma
         check/          conferencia da municao (V segurado: pente na mao, tubo ou acao; R com a arma
                         cheia: camara), furos do pente
         drop/           a arma que cai no chao quando o jogador e arremessado (dropped_weapon) e a
@@ -178,6 +195,11 @@ contexts/
                         (lanternas e luz de freio), beam_mode, light_meshes
         telemetry/      telemetry, telemetry_context, telemetry_frame, body_contact
                         (eventos e anomalias)
+      old_car/        carro velho da abertura (OldCar estende Car), dirigido por dentro
+        components/cabin/   volante, alavanca, freio de mao, pedais, relogios, bracos do motorista e camera
+        components/exit/    saida animada: abre a porta, levanta e, na abertura, olha a fumaca do capo
+        components/visual/  porta, capo, farois, lanternas, fumaca do motor e sombra simplificada
+        models/             feito do zero no Blender pelos scripts de tools/old_car/
       ui/             speedometer (HUD), speed_readout (velocidade), gear_badge (caixa da marcha), rpm_bar (barra de rpm), italic_font
 
 shared/         usado por mais de um contexto

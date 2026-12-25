@@ -4,7 +4,6 @@ Pastas esperadas dentro de <baixados>, com os pacotes ja abertos:
   criaturas  80-CC0-creature-sfx-2.zip   opengameart.org/content/80-cc0-creture-sfx-2
   folhas     [kdd]DifferentSteps.zip     opengameart.org/node/5701
   passos     Fantozzi-footsteps.7z       opengameart.org/content/fantozzis-footsteps-grasssand-stone
-  impactos   qubodupImpact.7z            opengameart.org/content/impact
   grilos     crickets.mp3                opengameart.org/content/crickets-ambient-noise-loopable
   vento      wind.zip                    opengameart.org/content/wind
   fogueira   fire-1.wav                  opengameart.org/content/fire-crackling
@@ -102,13 +101,6 @@ def build_player_steps():
         save(PLAYER, f"step_road_{index}.wav", trimmed(stone), STEP_PEAK)
 
 
-def build_player_fall():
-    body = load("impactos", "qubodupImpactMeat02.ogg")
-    weight = stretch(load("criaturas", "stomp_01.ogg"), 0.8)
-    ground = load("passos", "Fantozzi-SandR1.ogg")
-    save(PLAYER, "body_fall.wav", trimmed(mix((body, 1.0), (weight, 0.9), (ground, 0.5))), 0.9)
-
-
 def build_hunter():
     stomp = load("criaturas", "stomp_01.ogg")
     for index, side in enumerate(["L1", "R2", "L3"], 1):
@@ -131,6 +123,5 @@ def build_places():
 
 
 build_player_steps()
-build_player_fall()
 build_hunter()
 build_places()

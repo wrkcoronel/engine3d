@@ -5,49 +5,66 @@ const EYE_HEIGHT := 0.95
 const CATALOG_AREA := 180.0 * 180.0
 const CATALOG_TRAIL_LENGTH := 156.0
 
-@export var area_size := Vector2(180.0, 250.0)
-@export var walkable_size := Vector2(126.0, 196.0)
-@export var undergrowth_size := Vector2(156.0, 226.0)
+@export var area_size := Vector2(250.0, 350.0)
+@export var walkable_size := Vector2(190.0, 290.0)
+@export var undergrowth_size := Vector2(216.0, 316.0)
 @export var random_seed := 7
 @export var night_foliage := false
 @export var toward_sun := Vector2(0.469, -0.883)
 @export var distance_between_sun_gaps := 18.0
 @export var sun_gap_half_width := 1.6
-@export var clearing_distance_along := 112.0
+@export var clearing_distance_along := 299.5
 @export var clearing_side_offset := 5.2
 @export var clearing_radius := 4.4
 @export var trail_points := PackedVector2Array(
 	[
-		Vector2(5.0, 102.0),
-		Vector2(3.0, 93.0),
-		Vector2(-6.0, 80.0),
-		Vector2(-3.0, 64.0),
-		Vector2(9.0, 50.0),
-		Vector2(11.0, 34.0),
-		Vector2(0.0, 20.0),
-		Vector2(-12.0, 7.0),
-		Vector2(-9.0, -10.0),
-		Vector2(1.0, -21.0),
-		Vector2(5.0, -30.0),
-		Vector2(2.0, -42.0),
-		Vector2(-3.0, -54.0),
-		Vector2(0.0, -68.0),
+		Vector2(30.0, 152.0),
+		Vector2(28.0, 140.0),
+		Vector2(14.0, 124.0),
+		Vector2(-12.0, 112.0),
+		Vector2(-34.0, 98.0),
+		Vector2(-36.0, 80.0),
+		Vector2(-18.0, 66.0),
+		Vector2(6.0, 66.0),
+		Vector2(30.0, 62.0),
+		Vector2(50.0, 50.0),
+		Vector2(54.0, 32.0),
+		Vector2(44.0, 14.0),
+		Vector2(30.0, 0.0),
+		Vector2(18.0, -14.0),
+		Vector2(6.0, -27.0),
+		Vector2(9.0, -44.0),
+		Vector2(19.0, -55.0),
+		Vector2(23.0, -64.0),
+		Vector2(20.0, -76.0),
+		Vector2(15.0, -88.0),
+		Vector2(18.0, -102.0),
 	]
 )
 @export var road_points := PackedVector2Array(
 	[
-		Vector2(-89.0, -62.0),
-		Vector2(-55.0, -65.0),
-		Vector2(-22.0, -69.0),
-		Vector2(0.0, -68.0),
-		Vector2(25.0, -66.0),
-		Vector2(55.0, -69.0),
-		Vector2(89.0, -74.0),
+		Vector2(-106.4, 114.6),
+		Vector2(-87.0, 93.7),
+		Vector2(-80.0, 66.0),
+		Vector2(-78.5, 39.0),
+		Vector2(-78.0, 10.0),
+		Vector2(-80.5, -16.0),
+		Vector2(-82.0, -43.0),
+		Vector2(-74.0, -73.0),
+		Vector2(-52.0, -95.0),
+		Vector2(-22.0, -102.5),
+		Vector2(-2.0, -102.8),
+		Vector2(18.0, -102.0),
+		Vector2(41.0, -98.6),
+		Vector2(66.8, -89.4),
+		Vector2(87.0, -71.0),
+		Vector2(98.6, -46.3),
 	]
 )
 
 var _trail: SunlitTrail
 var _road: ForestRoad
+var _shoulder: RoadShoulder
 var _terrain: SunlitTerrain
 var _trees := TreePlanter.new()
 var _undergrowth := UndergrowthPlanter.new()
@@ -58,6 +75,7 @@ func _ready() -> void:
 	_terrain = SunlitTerrain.new(area_size, random_seed, _trail)
 	_terrain.set_clearing(clearing_center(), clearing_radius)
 	_road = ForestRoad.new(road_points)
+	_shoulder = RoadShoulder.new(_road.path, _trail)
 	_terrain.add_road(_road)
 	add_child(SunlitGround.build(_terrain))
 	_plant_everything()
@@ -70,6 +88,10 @@ func trail() -> SunlitTrail:
 
 func road() -> ForestRoad:
 	return _road
+
+
+func shoulder() -> RoadShoulder:
+	return _shoulder
 
 
 func walkable_area() -> Rect2:
@@ -115,8 +137,6 @@ func _plant_everything() -> void:
 	var library := PlantLibrary.new(night_foliage)
 	_trees.name = "Trees"
 	_undergrowth.name = "Undergrowth"
-	add_child(_trees)
-	add_child(_undergrowth)
 	_trees.setup(library, _terrain, random_seed)
 	_undergrowth.setup(library, _terrain, random_seed)
 	var tree_scatter := PlantScatter.new(_centered_area(area_size), _trail, random_seed)
@@ -129,6 +149,16 @@ func _plant_everything() -> void:
 	for kind: PlantKind in PlantCatalog.undergrowth():
 		_fill_whole_forest(kind)
 		_undergrowth.plant(kind, _on_open_ground(low_scatter.points_for(kind), kind))
+	add_child(_trees)
+	add_child(_undergrowth)
+	_block_road_ends(library)
+
+
+func _block_road_ends(library: PlantLibrary) -> void:
+	var blocks := RoadBlocks.new()
+	blocks.name = "RoadBlocks"
+	blocks.build(library, _road, walkable_area())
+	add_child(blocks)
 
 
 func _fill_whole_forest(kind: PlantKind) -> void:
@@ -140,8 +170,9 @@ func _fill_whole_forest(kind: PlantKind) -> void:
 
 func _on_open_ground(points: PackedVector2Array, kind: PlantKind) -> PackedVector2Array:
 	var off_the_road := _road.without_plants_on_it(points, kind.spacing)
+	var off_the_shoulder := _shoulder.without_plants_on_it(off_the_road, kind.spacing)
 	var clear_radius := clearing_radius * 0.75
-	return ForestScatter.without_clearing(off_the_road, clearing_center(), clear_radius)
+	return ForestScatter.without_clearing(off_the_shoulder, clearing_center(), clear_radius)
 
 
 func _centered_area(size: Vector2) -> Rect2:

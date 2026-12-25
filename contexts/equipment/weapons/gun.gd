@@ -5,8 +5,6 @@ const SCOPE_FOV := 20.0
 const SCOPE_REACHES_EYE_AT := 0.9
 const AFTER_RELOAD_COOLDOWN := 0.12
 const AIM_BLOCKED_BY_WALL := 0.3
-const SCOPED_LOOK_SCALE := 0.26
-const AIMED_LOOK_SCALE := 0.6
 
 @export var pistol_only := false
 @export var starts_holstered := false
@@ -53,6 +51,7 @@ func _ready() -> void:
 	if pistol_only:
 		_keep_only_the_pistol()
 	_action_state.casing_parent = shooter.effects_parent()
+	_action_state.casings.rig = _rig
 	_switch = GunWeaponSwitch.new(
 		_arsenal, _trigger, _check, _reloader, _flash, _action_state, _actions, sounds
 	)
@@ -69,6 +68,7 @@ func _ready() -> void:
 	_drop.bind(_rig, _arsenal, _switch, shooter)
 	_hands.bind(_switch, _check, _reloader, _action_state)
 	_placer.bind(_switch, _check, _reloader)
+	_reloader.bind(shooter, _rig)
 	_switch.equip(0)
 	if starts_holstered:
 		_switch.holster.start_away()
@@ -127,8 +127,8 @@ func _process(delta: float) -> void:
 	_update_action(delta)
 	_flash.update(delta)
 	_captive_drop.update(delta, _rig.captivity.is_active())
-	if _captive_drop.hides_model() and _reloader.reloading:
-		_reloader.cancel()
+	if _rig.captivity.is_active() and _reloader.has_busy_hands():
+		_reloader.put_aside()
 	_update_tremble(delta, cam)
 	_place_model()
 	_place_magazine(cam)
@@ -163,7 +163,7 @@ func _update_pose_components(delta: float, cam: Camera3D, captured: bool) -> voi
 	var put_away := _switch.holster.hides_model() or _captive_drop.hides_model()
 	_switch.hand.model.visible = not _scoped and not put_away
 	scope_overlay.visible = _scoped
-	_update_look_speed()
+	_rig.look_sensitivity_scale = GunAim.look_scale(_aiming, _scoped)
 
 
 func _update_tremble(delta: float, cam: Camera3D) -> void:
@@ -172,6 +172,7 @@ func _update_tremble(delta: float, cam: Camera3D) -> void:
 		small_parts = 1.0
 	_tremble.update(delta, _rig.fear, aim.amount, small_parts)
 	_tremble.sway_scope(cam, _scoped)
+	_firing.sights_shift = _tremble.sights_shift(_scoped)
 
 
 func _update_hand_inertia(delta: float, cam: Camera3D) -> void:
@@ -183,19 +184,11 @@ func _update_hand_inertia(delta: float, cam: Camera3D) -> void:
 
 
 func _hands_ready() -> bool:
-	if _reloader.reloading:
+	if _reloader.is_busy():
 		return false
 	if _switch.holster.holstered:
 		return false
 	return sprint.amount < GunFiring.SPRINT_BLOCKS
-
-
-func _update_look_speed() -> void:
-	_rig.look_sensitivity_scale = 1.0
-	if _aiming:
-		_rig.look_sensitivity_scale = AIMED_LOOK_SCALE
-	if _scoped:
-		_rig.look_sensitivity_scale = SCOPED_LOOK_SCALE
 
 
 func _update_ammo_check(delta: float, captured: bool) -> void:
@@ -251,8 +244,8 @@ func _publish_hands(delta: float, cam: Camera3D, captured: bool) -> void:
 
 
 func _place_magazine(cam: Camera3D) -> void:
-	if _reloader.reloading:
-		_reloader.place_parts(cam)
+	if _reloader.is_busy():
+		_reloader.place_parts(cam, -_tremble.position)
 		return
 	var hand := _switch.hand
 	var check_marker := _current_check_marker()

@@ -71,7 +71,7 @@ func _near_groups(
 		group.view_end = kind.near_distance
 		group.casts_shadow = kind.casts_shadow
 		if kind.is_solid:
-			group.layers = 1 | TreePlanter.FIRE_SHADOW_LAYERS
+			group.layers = 1 | PlantedTree.FIRE_SHADOW_LAYERS
 	if kind.is_solid:
 		_add_collisions(kind.near_meshes, placements, origin)
 	return groups

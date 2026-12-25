@@ -60,13 +60,8 @@ func test_magazine_comes_back_full() -> void:
 		var reloader := _start_with(stats, ammo)
 		var tween: Tween = reloader.get_meta("tween")
 		assert_eq(reloader.magazine_rounds(ammo), 2, stats.model_name + " sai com o que tinha")
-		while not reloader.pose.magazine_swapped:
+		while not reloader.swap().has_thrown_the_old_one():
 			tween.custom_step(STEP)
-		var lowest := MagazineReload.MAGAZINE_DROP
-		var drop := reloader.pose.magazine_drop
-		assert_near(
-			drop.distance_to(lowest), 0.0, 0.0001, stats.model_name + " troca com o pente fora"
-		)
 		var rounds := reloader.magazine_rounds(ammo)
 		assert_eq(rounds, stats.magazine_capacity, stats.model_name + " volta com o pente cheio")
 		assert_true(reloader.magazine_is_out(), stats.model_name + " mostra as balas do pente")
@@ -78,8 +73,11 @@ func test_magazine_is_seated_when_the_reload_ends() -> void:
 		var tween: Tween = reloader.get_meta("tween")
 		while reloader.reloading:
 			tween.custom_step(STEP)
-		var drop := reloader.pose.magazine_drop.length()
-		assert_near(drop, 0.0, 0.0001, stats.model_name + " pente no lugar")
+		var model := reloader.get_meta("model") as Node3D
+		var magazine := model.get_node(WeaponInHand.MAGAZINE_PATH) as Node3D
+		var rest: Vector3 = reloader.get_meta("magazine_rest")
+		var distance := magazine.position.distance_to(rest)
+		assert_near(distance, 0.0, 0.0001, stats.model_name + " pente no lugar")
 		assert_true(not reloader.magazine_is_out(), stats.model_name + " esconde as balas")
 
 
@@ -121,6 +119,8 @@ func _start_with(stats: WeaponStats, ammo: WeaponAmmo) -> GunReloader:
 	reloader.start(tween, stats, ammo, gun.get_node("Sounds") as GunSounds, func() -> void: pass)
 	tween.pause()
 	reloader.set_meta("tween", tween)
+	reloader.set_meta("model", model)
+	reloader.set_meta("magazine_rest", magazine.position)
 	reloader.set_meta("sounds", gun.get_node("Sounds"))
 	return reloader
 

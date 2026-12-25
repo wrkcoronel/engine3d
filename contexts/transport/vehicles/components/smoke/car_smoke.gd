@@ -9,6 +9,8 @@ const MAX_PULL_SPEED := 30.0
 const MIN_SMOKE_TO_EMIT := 0.06
 const IDLE_EXHAUST_STRENGTH := 0.15
 
+var exhaust_anchor := EXHAUST_ANCHOR
+
 var _visual: Node3D
 var _tire_smoke: Array[CPUParticles3D] = []
 var _exhaust_smoke: CPUParticles3D
@@ -30,7 +32,7 @@ func setup(visual: Node3D, wind_velocity: Vector3) -> void:
 		visual.add_child(tire_emitter)
 		_tire_smoke.append(tire_emitter)
 	_exhaust_smoke = SmokeEmitters.create_exhaust_smoke(material, wind_velocity)
-	_exhaust_smoke.position = EXHAUST_ANCHOR
+	_exhaust_smoke.position = exhaust_anchor
 	visual.add_child(_exhaust_smoke)
 
 

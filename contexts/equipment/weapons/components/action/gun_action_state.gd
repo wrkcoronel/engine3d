@@ -1,6 +1,8 @@
 class_name GunActionState
 extends RefCounted
 
+const MOST_CASINGS := 24
+
 var inspect_amount := 0.0
 var checking_chamber := false
 var loaded_rounds := 0
@@ -9,6 +11,7 @@ var cycle_left := 0.0
 var cycle_total := 0.0
 var casing_ejected := false
 var casing_parent: Node
+var casings := DiscardPile.new(MOST_CASINGS)
 var rack_share := 0.0
 
 

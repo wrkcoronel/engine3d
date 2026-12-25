@@ -1,26 +1,41 @@
 class_name CasingEjector
 extends RefCounted
 
-const FLIGHT_TIME := 0.8
-const HALF_GRAVITY := Vector3(0.0, -4.9, 0.0)
 const SPENT_PARTS: Array[String] = ["Projetil", "Fechamento"]
+const SECONDS_ON_THE_GROUND := 60.0
+const SLOWEST := 0.8
+const FASTEST := 1.25
+const SPREAD := 0.16
+const SLOWEST_TUMBLE := 14.0
+const FASTEST_TUMBLE := 30.0
+const LONGEST_ROLL_SPEED := 6.0
 
 
 static func eject(
-	casing_scene: PackedScene, parent: Node, weapon: Node3D, point: Vector3, speed: Vector3
+	casing_scene: PackedScene, state: GunActionState, weapon: Node3D, point: Vector3, speed: Vector3
 ) -> void:
 	var casing := casing_scene.instantiate() as Node3D
 	_hide_spent_parts(casing)
-	parent.add_child(casing)
-	var start := weapon.global_transform * Transform3D(Basis.IDENTITY, point)
-	casing.global_transform = start
-	var velocity := weapon.global_basis.orthonormalized() * speed
-	var spin := random_spin()
-	var fly := func(time: float) -> void:
-		casing.global_transform = flight_transform(start, velocity, spin, time)
-	var flight := casing.create_tween()
-	flight.tween_method(fly, 0.0, FLIGHT_TIME, FLIGHT_TIME)
-	flight.tween_callback(casing.queue_free)
+	var place := weapon.get_global_transform_interpolated()
+	var prop := FallingProp.copy_of(casing, place.basis.get_scale())
+	casing.free()
+	prop.seconds_on_the_ground = SECONDS_ON_THE_GROUND
+	var start := place * Transform3D(Basis.IDENTITY, point)
+	var turn := place.basis.orthonormalized()
+	var velocity := turn * varied_speed(speed)
+	state.casings.drop(prop, state.casing_parent, start, velocity, turn * tumble())
+
+
+static func varied_speed(speed: Vector3) -> Vector3:
+	var spread := Vector3(randfn(0.0, SPREAD), randfn(0.0, SPREAD), randfn(0.0, SPREAD))
+	var direction := (speed.normalized() + spread).normalized()
+	return direction * speed.length() * randf_range(SLOWEST, FASTEST)
+
+
+static func tumble() -> Vector3:
+	var across := Vector3.UP.rotated(Vector3.BACK, randf_range(-0.7, 0.7))
+	var roll := Vector3.BACK * randf_range(-LONGEST_ROLL_SPEED, LONGEST_ROLL_SPEED)
+	return across * -randf_range(SLOWEST_TUMBLE, FASTEST_TUMBLE) + roll
 
 
 static func _hide_spent_parts(casing: Node3D) -> void:
@@ -28,19 +43,3 @@ static func _hide_spent_parts(casing: Node3D) -> void:
 		var part := casing.get_node_or_null(part_name) as Node3D
 		if part != null:
 			part.visible = false
-
-
-static func random_spin() -> Vector3:
-	var tumble := randf_range(-14.0, -9.0)
-	var twist := randf_range(-5.0, 5.0)
-	var roll := randf_range(-3.0, 3.0)
-	return Vector3(tumble, twist, roll)
-
-
-static func flight_transform(
-	start: Transform3D, velocity: Vector3, spin: Vector3, time: float
-) -> Transform3D:
-	var turned := start.basis * Basis.from_euler(spin * time)
-	var fall := HALF_GRAVITY * time * time
-	var moved := start.origin + velocity * time + fall
-	return Transform3D(turned, moved)

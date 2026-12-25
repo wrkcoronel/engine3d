@@ -55,7 +55,7 @@ func _random_point_beside_trail(kind: PlantKind) -> Vector2:
 func _accepts(kind: PlantKind, candidate: Vector2) -> bool:
 	if not _area.has_point(candidate):
 		return false
-	var trail_distance := _trail.distance_to(candidate)
+	var trail_distance := _trail.distance_up_to(kind.closest_to_trail, candidate)
 	if trail_distance < kind.closest_to_trail:
 		return false
 	var patch_share := _patch_noise.get_noise_2dv(candidate) * 0.5 + 0.5

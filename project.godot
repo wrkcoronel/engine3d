@@ -13,6 +13,8 @@ config_version=5
 config/name="Engine"
 run/main_scene="res://app/forest_walk/forest_walk.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/bg_color=Color(0.0235, 0.0275, 0.0353, 1)
+boot_splash/image="res://app/loading_screen.png"
 
 [debug]
 
@@ -25,6 +27,7 @@ gdscript/warnings/integer_division=2
 
 [display]
 
+window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

@@ -31,10 +31,12 @@ func held_at(palm: Transform3D) -> HeldHand:
 
 
 func _place(model: Node3D) -> Transform3D:
-	var full := get_global_transform_interpolated()
+	var model_place := model.get_global_transform_interpolated()
+	var in_model := model.global_transform.affine_inverse() * global_transform
+	var full := model_place * in_model
 	if follow_turn >= 1.0:
 		return full
-	var still := model.get_global_transform_interpolated() * _rest_in_model
+	var still := model_place * _rest_in_model
 	var still_turn := still.basis.get_rotation_quaternion()
 	var turn := still_turn.slerp(full.basis.get_rotation_quaternion(), follow_turn)
 	var part := get_parent() as Node3D

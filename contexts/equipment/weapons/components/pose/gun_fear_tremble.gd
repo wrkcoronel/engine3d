@@ -18,13 +18,14 @@ const SURGE_PER_FEAR_RISE := 2.2
 const SURGE_FADE_SPEED := 0.8
 const SURGE_GAIN := 0.6
 const FOLLOW_SPEED := 4.0
-const AIMED_SHARE := 0.08
-const SMALL_PARTS_SHARE := 0.22
+const AIMED_SHARE := 0.36
+const SMALL_PARTS_SHARE := 0.38
 const LARGEST_SHIFT := 0.045
 const LARGEST_TURN := 0.185
 const LARGEST_SPEED := 0.225
 const LARGEST_TURN_SPEED := 1.74
-const SCOPE_TURN := Vector2(0.0022, 0.0028)
+const SCOPE_TURN := Vector2(0.011, 0.014)
+const SCOPE_FAST_SHARE := 0.3
 const FINGER_DEGREES := 7.0
 
 var strength := 0.0
@@ -65,6 +66,12 @@ func update(delta: float, fear: float, aim_amount: float, small_parts_amount: fl
 	rotation = rotation.move_toward(wanted_rotation, LARGEST_TURN_SPEED * delta)
 
 
+func sights_shift(scoped: bool) -> Transform3D:
+	if scoped:
+		return Transform3D.IDENTITY
+	return Transform3D(Basis.from_euler(rotation), position)
+
+
 func sway_scope(camera: Camera3D, scoped: bool) -> void:
 	if not scoped:
 		if _is_swaying_scope:
@@ -72,7 +79,7 @@ func sway_scope(camera: Camera3D, scoped: bool) -> void:
 		_is_swaying_scope = false
 		return
 	_is_swaying_scope = true
-	var fast := _fast_wave() * 0.25
+	var fast := _fast_wave() * SCOPE_FAST_SHARE
 	var slow := _slow_wave()
 	camera.rotation.x = (slow.x + fast.x) * SCOPE_TURN.x * strength
 	camera.rotation.y = (slow.y + fast.y) * SCOPE_TURN.y * strength

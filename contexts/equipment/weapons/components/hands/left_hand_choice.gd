@@ -20,6 +20,8 @@ static func of(
 ) -> HandChoice:
 	if reloader.reloading:
 		return _reloading(grips, reloader)
+	if reloader.is_busy() and reloader.swap().has_thrown_the_old_one():
+		return HandChoice.create(WeaponGrips.MAGAZINE, CHECK_MAGAZINE_SECONDS)
 	if AmmoCheckPose.holds_magazine(check_marker) and _checks(check, MAGAZINE_RETURNED_AT):
 		return HandChoice.create(WeaponGrips.MAGAZINE, CHECK_MAGAZINE_SECONDS, BELOW)
 	var works_slide := check.checking_chamber and grips.has(WeaponGrips.SLIDE)
@@ -39,7 +41,10 @@ static func _reloading(grips: WeaponGrips, reloader: GunReloader) -> HandChoice:
 	if not reloader.is_closing():
 		if reloader.loads_shells:
 			return HandChoice.create(WeaponGrips.SHELL, SHELL_SECONDS, BELOW)
-		var seconds := reloader.duration() * MagazineReload.HAND_ON_MAGAZINE_SHARE
+		var handling := reloader.swap().handling
+		if reloader.steps_progress() < handling.hand_leaves_at:
+			return HandChoice.create(WeaponGrips.SUPPORT, BACK_SECONDS)
+		var seconds := reloader.steps_duration() * handling.hand_travel_share
 		return HandChoice.create(WeaponGrips.MAGAZINE, seconds, BELOW)
 	if reloader.loads_shells:
 		return HandChoice.create(WeaponGrips.SUPPORT, PUMP_SECONDS, BELOW)

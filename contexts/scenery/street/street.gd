@@ -5,6 +5,7 @@ const FAR_SIDE := 1.0
 const NEAR_SIDE := -1.0
 const LAMP_GAP := 0.9
 const POLE_GAP := 1.9
+const FIRST_POLE_AFTER_OPENING := 4.5
 
 @export var lamp_spacing := 17.0
 @export var pole_spacing := 25.0
@@ -58,7 +59,7 @@ func _place_lamps() -> void:
 
 func _place_poles() -> void:
 	var opening_along := _path.get_closest_offset(_opening)
-	var first := fmod(opening_along + pole_spacing * 0.5, pole_spacing)
+	var first := fmod(opening_along + FIRST_POLE_AFTER_OPENING, pole_spacing)
 	var placements: Array[Transform3D] = []
 	for index: int in _count_from(first, pole_spacing):
 		var placement := _roadside(first + index * pole_spacing, NEAR_SIDE, POLE_GAP)
