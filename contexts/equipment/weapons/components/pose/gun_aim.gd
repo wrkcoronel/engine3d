@@ -1,6 +1,9 @@
 class_name GunAim
 extends Node
 
+const SCOPED_LOOK_SCALE := 0.26
+const AIMED_LOOK_SCALE := 0.6
+
 @export var fov := 55.0
 @export var smooth := 14.0
 @export var stability := 0.7
@@ -18,6 +21,14 @@ func update(delta: float, cam: Camera3D, wants_aim: bool) -> void:
 
 func reset() -> void:
 	amount = 0.0
+
+
+static func look_scale(aiming: bool, scoped: bool) -> float:
+	if scoped:
+		return SCOPED_LOOK_SCALE
+	if aiming:
+		return AIMED_LOOK_SCALE
+	return 1.0
 
 
 func steady() -> float:

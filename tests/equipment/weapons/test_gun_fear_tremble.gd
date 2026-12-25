@@ -30,9 +30,42 @@ func test_aiming_and_handling_parts_reduce_but_never_stop_the_tremble() -> void:
 	var aimed := _average_turn(1.0, 1.0, 0.0)
 	var handling := _average_turn(1.0, 0.0, 1.0)
 	assert_true(aimed < loose * 0.5, "mirando treme menos")
-	assert_true(aimed > 0.0, "mirando ainda treme")
+	assert_true(aimed > loose * 0.25, "mirando com medo ainda treme bem")
 	assert_true(handling < loose, "recarregando treme menos")
 	assert_true(handling > 0.0, "recarregando ainda treme")
+
+
+func test_bullet_follows_the_trembling_sights() -> void:
+	var tremble := GunFearTremble.new()
+	for frame: int in 120:
+		tremble.update(FRAME, 0.0, 1.0, 0.0)
+	assert_eq(tremble.sights_shift(false), Transform3D.IDENTITY, "sem medo a mira fica firme")
+	var widest := 0.0
+	for frame: int in LONG_WATCH:
+		tremble.update(FRAME, 1.0, 1.0, 0.0)
+		var barrel := tremble.sights_shift(false).basis
+		assert_true(barrel.is_equal_approx(Basis.from_euler(tremble.rotation)), "mesma direcao")
+		widest = maxf(widest, Vector3.FORWARD.angle_to(barrel * Vector3.FORWARD))
+	assert_true(widest > deg_to_rad(1.5), "com medo a mira foge %.1f graus" % rad_to_deg(widest))
+	assert_eq(tremble.sights_shift(true), Transform3D.IDENTITY, "na luneta quem treme e a camera")
+
+
+func test_scope_only_sways_with_fear() -> void:
+	var camera := Camera3D.new()
+	spawn(camera)
+	var tremble := GunFearTremble.new()
+	tremble.update(FRAME, 0.0, 1.0, 0.0)
+	tremble.sway_scope(camera, true)
+	assert_eq(camera.rotation, Vector3.ZERO, "sem medo a luneta fica firme")
+	var widest := 0.0
+	for frame: int in LONG_WATCH:
+		tremble.update(FRAME, 1.0, 1.0, 0.0)
+		tremble.sway_scope(camera, true)
+		widest = maxf(widest, camera.rotation.length())
+	assert_true(widest > deg_to_rad(0.5), "com medo a luneta balanca")
+	assert_true(widest < deg_to_rad(2.5), "mas o alvo nao sai da lente")
+	tremble.sway_scope(camera, false)
+	assert_eq(camera.rotation, Vector3.ZERO, "fora da luneta a camera endireita")
 
 
 func test_tremble_is_bounded_and_never_jumps() -> void:

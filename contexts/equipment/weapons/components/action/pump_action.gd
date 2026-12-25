@@ -51,7 +51,7 @@ func _eject_spent_shell(model: Node3D, state: GunActionState) -> void:
 	if not should_eject(state, state.cycle_progress()):
 		return
 	state.casing_ejected = true
-	CasingEjector.eject(CASING, state.casing_parent, model, EJECT_POINT, EJECT_SPEED)
+	CasingEjector.eject(CASING, state, model, EJECT_POINT, EJECT_SPEED)
 
 
 func _chamber_travel(model: Node3D, state: GunActionState) -> float:

@@ -3,10 +3,12 @@ extends RefCounted
 
 const DRY_FIRE_COOLDOWN := 0.3
 const INTERRUPT_SHOT_DELAY := 0.12
+const SHOT_AFTER_RETURN := 0.02
 const SPRINT_BLOCKS := 0.5
 const BLOCK_FIRE_ABOVE := 0.5
 
 var shots_fired := 0
+var sights_shift := Transform3D.IDENTITY
 
 var _arsenal: GunArsenal
 var _trigger: GunTrigger
@@ -96,7 +98,7 @@ func shoot(cam: Camera3D, aiming: bool, wall_amount: float, sprint_amount: float
 	var hand := _weapon_switch.hand
 	var barrel_basis := hand.model.global_basis.orthonormalized()
 	for pellet_number: int in stats.pellets:
-		_shooter.fire_pellet(cam, hand.muzzle(), barrel_basis, aiming, stats)
+		_shooter.fire_pellet(cam, hand.muzzle(), barrel_basis, aiming, stats, sights_shift)
 
 
 func _can_shoot(wall_amount: float, sprint_amount: float) -> bool:
@@ -126,10 +128,9 @@ func _interrupt_for_shot() -> void:
 		return
 	if _arsenal.current_ammo().is_empty():
 		return
-	if _reloader.reloading:
-		_sounds.reload.stop()
-		_sounds.pump.stop()
-		_reloader.interrupt(_tween_source.create_tween())
-	else:
+	if not _reloader.reloading:
 		_check.interrupt()
-	_trigger.queue_after(INTERRUPT_SHOT_DELAY)
+		_trigger.queue_after(INTERRUPT_SHOT_DELAY)
+		return
+	var return_time := _reloader.interrupt(_tween_source.create_tween())
+	_trigger.queue_after(return_time + SHOT_AFTER_RETURN)

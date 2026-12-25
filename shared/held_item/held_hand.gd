@@ -2,6 +2,7 @@ class_name HeldHand
 extends RefCounted
 
 const FINGER_COUNT := 5
+const OPEN_BEND := 0.4
 
 var palm := Transform3D.IDENTITY
 var finger_bends := PackedVector3Array()
@@ -30,6 +31,13 @@ func copy() -> HeldHand:
 	twin.elbow_in_view = elbow_in_view
 	twin.weight = weight
 	return twin
+
+
+func opened(share: float) -> HeldHand:
+	var open := copy()
+	for finger: int in FINGER_COUNT:
+		open.finger_bends[finger] = finger_bends[finger] * lerpf(1.0, OPEN_BEND, share)
+	return open
 
 
 func blended_with(other: HeldHand, share: float) -> HeldHand:

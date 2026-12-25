@@ -121,6 +121,11 @@ stream = ExtResource("24_pump")
 volume_db = -12.0
 max_polyphony = 4
 
+[node name="Tap" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("21_empty")
+volume_db = -20.0
+max_polyphony = 4
+
 [node name="Pistola" parent="." instance=ExtResource("12_pistol")]
 
 [node name="ShotSound" type="AudioStreamPlayer" parent="Pistola"]

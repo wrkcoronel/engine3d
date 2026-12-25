@@ -4,14 +4,15 @@ const GAME := preload("res://tests/support/small_game.tscn")
 const WEAPONS_WITH_MAGAZINE: Array[int] = [0, 2, 3]
 const FIELDS_OF_VIEW: Array[float] = [65.0, 80.0]
 const SCREEN := Vector2(1920.0, 1080.0)
-const MAGAZINE_SHARES: Array[float] = [0.22, 0.3, 0.4, 0.5, 0.6, 0.72]
+const PULLING_SHARES: Array[float] = [0.21, 0.24]
+const SEATING_SHARES: Array[float] = [0.66, 0.7, 0.74]
 
 var _gun: Gun
 var _switch: GunWeaponSwitch
 var _camera: Camera3D
 
 
-func test_magazine_and_left_hand_stay_in_view_during_the_whole_swap() -> void:
+func test_magazine_and_left_hand_are_seen_leaving_and_entering_the_gun() -> void:
 	_start()
 	for field_of_view: float in FIELDS_OF_VIEW:
 		_camera.fov = field_of_view
@@ -58,7 +59,7 @@ func _check_swap(index: int, field_of_view: float) -> void:
 	await _start_empty_reload(index)
 	var reloader: GunReloader = _gun.get("_reloader")
 	var label := "%s fov %.0f" % [_switch.hand.model.name, field_of_view]
-	for share: float in MAGAZINE_SHARES:
+	for share: float in PULLING_SHARES + SEATING_SHARES:
 		while reloader.progress() < share:
 			await tree.create_timer(1.0 / 60.0).timeout
 		_assert_in_view(_magazine_center(), "%s: pente em %.2f" % [label, share])

@@ -156,6 +156,7 @@ func test_gun_comes_back_when_the_player_is_released_without_a_throw() -> void:
 func _start() -> void:
 	var game := GAME.instantiate()
 	spawn(game)
+	(game.get_node("Entity") as SpectralEntity).set_entity_enabled(false)
 	_gun = game.get_node("Player/Head/Camera/Gun") as Gun
 	_switch = _gun.get("_switch")
 	_anchor = _gun.get("_held_item")

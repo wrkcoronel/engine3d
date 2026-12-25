@@ -37,7 +37,7 @@ static func boito_pump() -> WeaponStats:
 	stats.magazine_capacity = 5
 	stats.starting_reserve = 12
 	stats.reload_time = 1.3
-	stats.shell_reload_time = 0.45
+	stats.shell_reload_time = 0.55
 	stats.fire_interval = 0.85
 	stats.pellets = 8
 	stats.spread_aimed = 0.065

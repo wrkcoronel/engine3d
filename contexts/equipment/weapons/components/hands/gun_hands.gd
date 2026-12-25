@@ -95,14 +95,21 @@ func _follow_left(
 
 func _left_target(grips: WeaponGrips, camera: Camera3D) -> HeldHand:
 	if _left.contact == WeaponGrips.SHELL:
-		var progress := maxf(_reloader.pose.shell_progress, 0.0)
-		return ShellHand.held(grips, camera, progress)
-	if _left.contact == WeaponGrips.MAGAZINE and grips.has(WeaponGrips.MAGAZINE_BASE):
-		return _on_magazine(grips)
+		return ShellHand.held(grips, camera, _reloader.pose)
+	if _left.contact == WeaponGrips.MAGAZINE:
+		return _around_magazine(grips).opened(_open_hand_share())
 	return grips.held(_left.contact)
 
 
-func _on_magazine(grips: WeaponGrips) -> HeldHand:
+func _open_hand_share() -> float:
+	if not _reloader.is_busy():
+		return 0.0
+	return _reloader.swap().open_hand_share()
+
+
+func _around_magazine(grips: WeaponGrips) -> HeldHand:
+	if not grips.has(WeaponGrips.MAGAZINE_BASE):
+		return grips.held(WeaponGrips.MAGAZINE)
 	var hand := _switch.hand
 	var pulled := hand.magazine.position.distance_to(hand.magazine_rest)
 	var free_share := smoothstep(0.0, MAGAZINE_FREE_AT, pulled)

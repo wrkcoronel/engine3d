@@ -49,7 +49,7 @@ func update(model: Node3D, state: GunActionState) -> void:
 		slide_travel = maxf(slide_travel, SLIDE_TRAVEL * state.cycle_swing())
 		if should_eject(state, state.cycle_progress()):
 			state.casing_ejected = true
-			CasingEjector.eject(CASING, state.casing_parent, model, EJECT_POINT, EJECT_SPEED)
+			CasingEjector.eject(CASING, state, model, EJECT_POINT, EJECT_SPEED)
 	_place_slide(model, check_travel, slide_travel)
 	var hammer_fall := _hammer_fall(state, cock, slide_travel)
 	if locked_travel > 0.0 or state.rack_share > 0.0:

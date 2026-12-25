@@ -36,7 +36,7 @@ func update(model: Node3D, state: GunActionState) -> void:
 		pull = maxf(pull, _cycle_pull(hand_time))
 		if should_eject(state, hand_time):
 			state.casing_ejected = true
-			CasingEjector.eject(CASING, state.casing_parent, model, EJECT_POINT, EJECT_SPEED)
+			CasingEjector.eject(CASING, state, model, EJECT_POINT, EJECT_SPEED)
 	if state.rack_share > RACK_START:
 		var rack_time := inverse_lerp(RACK_START, 1.0, state.rack_share)
 		lift = maxf(lift, _cycle_lift(rack_time))

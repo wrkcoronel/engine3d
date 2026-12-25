@@ -31,7 +31,7 @@ func update(model: Node3D, state: GunActionState) -> void:
 	show_chamber_round(model, travel, state.loaded_rounds)
 	if should_eject(state, state.cycle_progress()):
 		state.casing_ejected = true
-		CasingEjector.eject(CASING, state.casing_parent, model, EJECT_POINT, EJECT_SPEED)
+		CasingEjector.eject(CASING, state, model, EJECT_POINT, EJECT_SPEED)
 
 
 func reset(model: Node3D) -> void:

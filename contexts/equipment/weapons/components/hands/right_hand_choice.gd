@@ -25,7 +25,7 @@ static func _works_bolt(
 	check: AmmoCheck, reloader: GunReloader, state: GunActionState, by_hand: bool
 ) -> bool:
 	if reloader.reloading:
-		if not reloader.started_empty or reloader.progress() < LEAVES_HANDLE_AT:
+		if not reloader.started_empty or reloader.steps_progress() < LEAVES_HANDLE_AT:
 			return false
 		return reloader.rack_share() < RACK_DONE_AT
 	if by_hand and state.is_cycling():
