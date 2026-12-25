@@ -10,6 +10,19 @@ testado numa pista em `tests/transport/vehicles/track/`), a entidade Vulto e o f
 
 Abra o projeto no Godot 4.8. A cena principal é `app/forest_walk/forest_walk.tscn`: uma floresta de noite com fogueira, armas e lanterna (F).
 
+O jogo abre com uma cena no fim da tarde: um carro velho ferve na estrada, encosta, e o motorista desce para olhar a fumaça. Enter pula a cena. No menu de pausa (Esc), "Reiniciar o jogo" começa tudo de novo.
+
+| No carro | O que faz |
+|---|---|
+| W / S | acelerar / frear |
+| A / D | virar o volante |
+| Shift / Ctrl | subir / descer a marcha |
+| Espaco | freio de mao |
+| L | farois |
+| E | descer do carro |
+
+A pé:
+
 | Tecla | O que faz |
 |---|---|
 | W A S D | andar |
