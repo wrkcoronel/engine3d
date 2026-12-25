@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://app/forest_walk/forest_walk.gd" id="1_walk"]
 [ext_resource type="PackedScene" path="res://contexts/scenery/sunlit_forest/sunlit_forest.tscn" id="2_forest"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://contexts/characters/player/health/health.tscn" id="11_health"]
 [ext_resource type="PackedScene" path="res://contexts/scenery/street/street.tscn" id="12_street"]
 [ext_resource type="Script" path="res://contexts/scenery/sunlit_forest/components/ambience/forest_ambience.gd" id="13_ambience"]
+[ext_resource type="Script" path="res://app/forest_walk/opening/opening_drive.gd" id="14_opening"]
 
 [node name="ForestWalk" type="Node3D"]
 script = ExtResource("1_walk")
@@ -28,6 +29,9 @@ script = ExtResource("13_ambience")
 [node name="Campfire" parent="." instance=ExtResource("6_campfire")]
 
 [node name="Street" parent="." instance=ExtResource("12_street")]
+
+[node name="Opening" type="Node3D" parent="."]
+script = ExtResource("14_opening")
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 
