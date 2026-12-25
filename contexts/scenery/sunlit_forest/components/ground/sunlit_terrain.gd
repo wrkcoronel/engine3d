@@ -26,7 +26,7 @@ func add_road(forest_road: ForestRoad) -> void:
 
 func height_at(point: Vector2) -> float:
 	var ground := super(point)
-	var trail_distance := trail.distance_to(point)
+	var trail_distance := trail.distance_up_to(TRAIL_SHOULDER, point)
 	var trail_share := 1.0 - smoothstep(TRAIL_HALF_WIDTH, TRAIL_SHOULDER, trail_distance)
 	var forest_ground := ground - trail_share * TRAIL_DEPTH + _rim_height(point)
 	if road == null:

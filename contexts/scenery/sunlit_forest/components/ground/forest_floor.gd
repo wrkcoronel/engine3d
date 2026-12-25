@@ -2,13 +2,15 @@ class_name ForestFloor
 extends RefCounted
 
 const MESH_NAME := "FloorMesh"
+const SAMPLE_GAP := 1.0
 
 
 static func build(terrain: ForestTerrain, material: Material) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "Ground"
-	body.add_child(_build_mesh(terrain, material))
-	body.add_child(_build_collision(terrain))
+	var heights := _sample_heights(terrain)
+	body.add_child(_build_mesh(terrain, heights, material))
+	body.add_child(_build_collision(terrain, heights))
 	return body
 
 
@@ -23,15 +25,42 @@ static func sample_point(terrain: ForestTerrain, column: int, row: int) -> Vecto
 	return corner + Vector2(float(column), float(row))
 
 
-static func _build_mesh(terrain: ForestTerrain, material: Material) -> MeshInstance3D:
+static func _sample_heights(terrain: ForestTerrain) -> PackedFloat32Array:
+	var samples := samples_per_side(terrain)
+	var heights := PackedFloat32Array()
+	for row: int in samples.y:
+		for column: int in samples.x:
+			heights.append(terrain.height_at(sample_point(terrain, column, row)))
+	return heights
+
+
+static func _normal_from(heights: PackedFloat32Array, row_length: int, index: int) -> Vector3:
+	var slope_x := heights[index - 1] - heights[index + 1]
+	var slope_z := heights[index - row_length] - heights[index + row_length]
+	return Vector3(slope_x, SAMPLE_GAP * 2.0, slope_z).normalized()
+
+
+static func _is_on_the_border(samples: Vector2i, column: int, row: int) -> bool:
+	if column == 0 or column == samples.x - 1:
+		return true
+	return row == 0 or row == samples.y - 1
+
+
+static func _build_mesh(
+	terrain: ForestTerrain, heights: PackedFloat32Array, material: Material
+) -> MeshInstance3D:
 	var samples := samples_per_side(terrain)
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row: int in samples.y:
 		for column: int in samples.x:
 			var point := sample_point(terrain, column, row)
-			surface.set_normal(terrain.normal_at(point))
-			surface.add_vertex(Vector3(point.x, terrain.height_at(point), point.y))
+			var index := row * samples.x + column
+			if _is_on_the_border(samples, column, row):
+				surface.set_normal(terrain.normal_at(point))
+			else:
+				surface.set_normal(_normal_from(heights, samples.x, index))
+			surface.add_vertex(Vector3(point.x, heights[index], point.y))
 	for row: int in samples.y - 1:
 		for column: int in samples.x - 1:
 			_add_quad_indices(surface, samples.x, column, row)
@@ -56,13 +85,10 @@ static func _add_quad_indices(surface: SurfaceTool, row_length: int, column: int
 	surface.add_index(bottom_left)
 
 
-static func _build_collision(terrain: ForestTerrain) -> CollisionShape3D:
+static func _build_collision(
+	terrain: ForestTerrain, heights: PackedFloat32Array
+) -> CollisionShape3D:
 	var samples := samples_per_side(terrain)
-	var heights := PackedFloat32Array()
-	for row: int in samples.y:
-		for column: int in samples.x:
-			var point := sample_point(terrain, column, row)
-			heights.append(terrain.height_at(point))
 	var shape := HeightMapShape3D.new()
 	shape.map_width = samples.x
 	shape.map_depth = samples.y

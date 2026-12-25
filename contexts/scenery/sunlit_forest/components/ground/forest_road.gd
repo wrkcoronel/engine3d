@@ -2,8 +2,8 @@ class_name ForestRoad
 extends RefCounted
 
 const HALF_WIDTH := 3.4
-const FLAT_HALF_WIDTH := 4.8
-const SLOPE_END := 10.0
+const FLAT_HALF_WIDTH := 6.4
+const SLOPE_END := 11.6
 const BED_DEPTH := 0.12
 const LEVELING_REACH := 14
 const WIDEST_PLANT_GAP := 4.0
@@ -11,15 +11,10 @@ const WIDEST_PLANT_GAP := 4.0
 var path: SunlitTrail
 
 var _heights := PackedFloat32Array()
-var _reach := Rect2()
 
 
 func _init(points: PackedVector2Array) -> void:
 	path = SunlitTrail.new(points)
-	_reach = Rect2(points[0], Vector2.ZERO)
-	for sample: int in ceili(path.length()) + 1:
-		_reach = _reach.expand(path.point_at(float(sample)))
-	_reach = _reach.grow(SLOPE_END)
 
 
 func level(ground_height: Callable) -> void:
@@ -41,9 +36,7 @@ func height_at(distance_along: float) -> float:
 
 
 func leveled(point: Vector2, ground: float) -> float:
-	if not _reach.has_point(point):
-		return ground
-	var road_distance := path.distance_to(point)
+	var road_distance := path.distance_up_to(SLOPE_END, point)
 	if road_distance >= SLOPE_END:
 		return ground
 	var bed_height := height_at(path.distance_along_at(point)) - BED_DEPTH
@@ -55,7 +48,7 @@ func without_plants_on_it(points: PackedVector2Array, spacing: float) -> PackedV
 	var closest := HALF_WIDTH + minf(spacing, WIDEST_PLANT_GAP)
 	var kept := PackedVector2Array()
 	for point: Vector2 in points:
-		if not _reach.has_point(point) or path.distance_to(point) >= closest:
+		if path.distance_up_to(closest, point) >= closest:
 			kept.append(point)
 	return kept
 
