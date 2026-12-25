@@ -17,6 +17,15 @@ var _scroll_shift_up_pending := false
 var _scroll_shift_down_pending := false
 
 
+func release() -> void:
+	from_keyboard = false
+	throttle = 0.0
+	steering = 0.0
+	handbraking = false
+	shift_up_pressed = false
+	shift_down_pressed = false
+
+
 static func is_scroll(button: InputEventMouseButton) -> bool:
 	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
 		return true

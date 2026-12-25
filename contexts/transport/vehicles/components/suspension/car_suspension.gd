@@ -9,6 +9,9 @@ const FRONT_RIGHT := 1
 const REAR_LEFT := 2
 const REAR_RIGHT := 3
 
+@export var wheel_radius := WHEEL_RADIUS
+@export var half_width := HALF_WIDTH
+@export var half_wheelbase := HALF_WHEELBASE
 @export var mount_height := 0.64
 @export var max_spring_length := 0.45
 @export var min_spring_length := 0.05
@@ -47,15 +50,6 @@ static func is_front(wheel_index: int) -> bool:
 	return wheel_index == FRONT_LEFT or wheel_index == FRONT_RIGHT
 
 
-static func mount_positions(height: float) -> Array[Vector3]:
-	return [
-		Vector3(-HALF_WIDTH, height, -HALF_WHEELBASE),
-		Vector3(HALF_WIDTH, height, -HALF_WHEELBASE),
-		Vector3(-HALF_WIDTH, height, HALF_WHEELBASE),
-		Vector3(HALF_WIDTH, height, HALF_WHEELBASE),
-	]
-
-
 func _ready() -> void:
 	for wheel_index: int in 4:
 		var wheel := WheelGround.new()
@@ -63,10 +57,19 @@ func _ready() -> void:
 		wheels.append(wheel)
 
 
+func mount_positions() -> Array[Vector3]:
+	return [
+		Vector3(-half_width, mount_height, -half_wheelbase),
+		Vector3(half_width, mount_height, -half_wheelbase),
+		Vector3(-half_width, mount_height, half_wheelbase),
+		Vector3(half_width, mount_height, half_wheelbase),
+	]
+
+
 func sample(
 	space_state: PhysicsDirectSpaceState3D, car_transform: Transform3D, car_body: RID, delta: float
 ) -> void:
-	var mounts := mount_positions(mount_height)
+	var mounts := mount_positions()
 	for wheel_index: int in wheels.size():
 		var mount_point := car_transform * mounts[wheel_index]
 		var hit := _cast_wheel_ray(space_state, mount_point, car_transform.basis.y, car_body)
@@ -110,7 +113,7 @@ func wheel_center_heights(
 	delta: float,
 ) -> Array[float]:
 	var center_heights: Array[float] = []
-	var mounts := mount_positions(mount_height)
+	var mounts := mount_positions()
 	var car_up := car_transform.basis.y
 	for wheel_index: int in wheels.size():
 		var mount_now := car_transform * mounts[wheel_index]
@@ -119,7 +122,7 @@ func wheel_center_heights(
 		var length_after_step := max_spring_length
 		if not hit.is_empty():
 			var ground_after_step := hit["position"] as Vector3
-			length_after_step = mount_after_step.distance_to(ground_after_step) - WHEEL_RADIUS
+			length_after_step = mount_after_step.distance_to(ground_after_step) - wheel_radius
 		var visible_length := clampf(length_after_step, min_spring_length, max_spring_length)
 		center_heights.append(mount_height - visible_length)
 	return center_heights
@@ -128,7 +131,7 @@ func wheel_center_heights(
 func _cast_wheel_ray(
 	space_state: PhysicsDirectSpaceState3D, mount_point: Vector3, car_up: Vector3, car_body: RID
 ) -> Dictionary:
-	var ray_length := max_spring_length + WHEEL_RADIUS
+	var ray_length := max_spring_length + wheel_radius
 	var ray_end := mount_point - car_up * ray_length
 	var excluded_bodies: Array[RID] = [car_body]
 	var query := PhysicsRayQueryParameters3D.create(
@@ -160,7 +163,7 @@ func _read_hit(
 	wheel.ground_name = _ground_name_of(hit["collider"] as Node)
 	wheel.gap = car_origin.y - wheel.point.y
 	var distance_to_ground := mount_point.distance_to(wheel.point)
-	wheel.length_to_ground = distance_to_ground - WHEEL_RADIUS
+	wheel.length_to_ground = distance_to_ground - wheel_radius
 	var spring_range_length := clampf(wheel.length_to_ground, min_spring_length, max_spring_length)
 	wheel.spring_length = spring_range_length
 

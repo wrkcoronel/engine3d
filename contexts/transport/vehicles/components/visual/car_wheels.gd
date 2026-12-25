@@ -4,6 +4,8 @@ extends Node
 const WHEEL_RADIUS := CarSuspension.WHEEL_RADIUS
 const BURNOUT_SURFACE_SPEED := 18.0
 
+@export var wheel_radius := WHEEL_RADIUS
+
 var _front_wheels: Array[Node3D] = []
 var _rear_wheels: Array[Node3D] = []
 var _rest_basis := Basis.IDENTITY
@@ -12,8 +14,10 @@ var _front_rolled_angle := 0.0
 var _rear_rolled_angle := 0.0
 
 
-static func rolled_angle_after(angle: float, surface_speed: float, delta: float) -> float:
-	var angular_speed := surface_speed / WHEEL_RADIUS
+static func rolled_angle_after(
+	angle: float, surface_speed: float, delta: float, radius := WHEEL_RADIUS
+) -> float:
+	var angular_speed := surface_speed / radius
 	var new_angle := angle + angular_speed * delta
 	return wrapf(new_angle, -PI, PI)
 
@@ -44,8 +48,12 @@ func update(
 	var rear_surface_speed := forward_speed
 	if rear_wheels_locked:
 		rear_surface_speed = 0.0
-	_front_rolled_angle = rolled_angle_after(_front_rolled_angle, front_surface_speed, delta)
-	_rear_rolled_angle = rolled_angle_after(_rear_rolled_angle, rear_surface_speed, delta)
+	_front_rolled_angle = rolled_angle_after(
+		_front_rolled_angle, front_surface_speed, delta, wheel_radius
+	)
+	_rear_rolled_angle = rolled_angle_after(
+		_rear_rolled_angle, rear_surface_speed, delta, wheel_radius
+	)
 	for wheel: Node3D in _front_wheels:
 		wheel.basis = _wheel_basis(steer_angle, _front_rolled_angle)
 	for wheel: Node3D in _rear_wheels:

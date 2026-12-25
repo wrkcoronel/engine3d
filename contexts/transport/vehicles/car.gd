@@ -15,6 +15,7 @@ const DRIVEN_WHEEL_COUNT := 2
 @export var air_drag := 0.5
 @export var rock_torque := 12000.0
 @export var enter_distance := 4.0
+@export var shows_speedometer := true
 
 var input := CarInput.new()
 var parking_brake_engaged := true
@@ -22,7 +23,6 @@ var _driver: PlayerRig
 var _steering := CarSteering.new()
 var _body_contacts: Array[CarBodyContact] = []
 var _upright_requested := false
-var _was_on_ground := true
 var _front_wheels_spinning := false
 var _telemetry := CarTelemetry.new()
 
@@ -82,12 +82,16 @@ func _try_enter() -> void:
 	var player := CarSeat.find_player_near(get_tree(), global_position, enter_distance)
 	if player == null:
 		return
-	_driver = player
+	seat_driver(player)
+
+
+func seat_driver(rig: PlayerRig) -> void:
+	_driver = rig
 	parking_brake_engaged = false
-	CarSeat.hide_player(player)
+	CarSeat.hide_player(rig)
 	_cam.snap()
 	_cam.make_current()
-	_hud.visible = true
+	_hud.visible = shows_speedometer
 	_lights.set_driver_present(true)
 
 
@@ -97,6 +101,10 @@ func _exit() -> void:
 	parking_brake_engaged = true
 	_hud.visible = false
 	_lights.set_driver_present(false)
+	_place_outside(player)
+
+
+func _place_outside(player: PlayerRig) -> void:
 	CarSeat.place_player_beside(player, CarUpright.flat_transform(global_transform))
 
 
@@ -134,7 +142,7 @@ func _physics_process(delta: float) -> void:
 	_apply_air_drag()
 	_request_upright()
 	_rock_when_flipped()
-	_shake_camera_on_landing()
+	_cam.feel_ground(is_on_ground(), -linear_velocity.y, _driver != null)
 	_update_visuals(delta, steer_angle, forward_speed)
 	_report_telemetry(delta)
 
@@ -212,8 +220,7 @@ func _velocity_at(point: Vector3) -> Vector3:
 
 func _wheel_velocities() -> Array[Vector3]:
 	var velocities: Array[Vector3] = []
-	var mounts := CarSuspension.mount_positions(_suspension.mount_height)
-	for mount: Vector3 in mounts:
+	for mount: Vector3 in _suspension.mount_positions():
 		velocities.append(_velocity_at(to_global(mount)))
 	return velocities
 
@@ -253,16 +260,6 @@ func _rock_when_flipped() -> void:
 	apply_torque(CarUpright.rock_torque(global_basis, input.steering, rock_torque))
 
 
-func _shake_camera_on_landing() -> void:
-	var on_ground := is_on_ground()
-	var just_landed := on_ground and not _was_on_ground
-	_was_on_ground = on_ground
-	if not just_landed or _driver == null:
-		return
-	var fall_speed := -linear_velocity.y
-	_cam.shake(CarCamera.shake_strength_for_fall(fall_speed))
-
-
 func _update_visuals(delta: float, steer_angle: float, forward_speed: float) -> void:
 	var rear_wheels_locked := input.handbraking or parking_brake_engaged
 	var space_state := get_world_3d().direct_space_state
@@ -285,7 +282,7 @@ func _update_visuals(delta: float, steer_angle: float, forward_speed: float) -> 
 		sideways_speed,
 		forward_speed,
 		linear_velocity,
-		_driver != null
+		_driver != null and _engine.is_running()
 	)
 	var pressing_brake := CarLights.is_braking(input.throttle, input.handbraking, forward_speed)
 	_lights.update(pressing_brake)

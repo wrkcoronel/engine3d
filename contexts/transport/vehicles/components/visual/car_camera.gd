@@ -27,6 +27,7 @@ var _idle := 0.0
 var _cam_yaw := 0.0
 var _shake := 0.0
 var _shake_time := 0.0
+var _was_on_ground := true
 var _shake_noise := FastNoiseLite.new()
 
 @onready var _car: Node3D = get_parent()
@@ -45,6 +46,13 @@ func _ready() -> void:
 
 func shake(strength: float) -> void:
 	_shake = maxf(_shake, clampf(strength, 0.0, 1.0))
+
+
+func feel_ground(on_ground: bool, fall_speed: float, has_driver: bool) -> void:
+	var just_landed := on_ground and not _was_on_ground
+	_was_on_ground = on_ground
+	if just_landed and has_driver:
+		shake(shake_strength_for_fall(fall_speed))
 
 
 func snap() -> void:

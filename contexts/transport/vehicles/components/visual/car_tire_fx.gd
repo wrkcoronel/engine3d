@@ -4,6 +4,7 @@ extends Node
 const NOT_SEEN_BY_DECALS_LAYER := 4
 
 @export var wind_velocity := Vector3(1.0, 0.0, 0.4)
+@export var exhaust_anchor := CarSmoke.EXHAUST_ANCHOR
 
 var _car: PhysicsBody3D
 var _smoke := CarSmoke.new()
@@ -13,6 +14,7 @@ var _skid_marks := CarSkidMarks.new()
 func setup(car: PhysicsBody3D, visual: Node3D) -> void:
 	_car = car
 	_hide_from_skid_marks(visual)
+	_smoke.exhaust_anchor = exhaust_anchor
 	_smoke.setup(visual, wind_velocity)
 	_skid_marks.setup(self, car)
 
